@@ -66,6 +66,7 @@ private val arNames=mapOf("fajr" to "الفجر","sunrise" to "الشروق","dh
 private val enNames=mapOf("fajr" to "Fajr","sunrise" to "Sunrise","dhuhr" to "Dhuhr","asr" to "Asr","maghrib" to "Maghrib","isha" to "Isha")
 class MainActivity:ComponentActivity(){
  private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
+ override fun onResume(){super.onResume();runCatching{reschedulePrayerAlarms(this)}}
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this)
   if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent {
@@ -89,6 +90,7 @@ class MainActivity:ComponentActivity(){
 }
 @Composable private fun App(open:(String)->Unit){
  val ctx=androidx.compose.ui.platform.LocalContext.current; val pref=remember{ctx.getSharedPreferences(PREF,0)}
+ var showExactAlarmDialog by remember { mutableStateOf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) }
  var page by remember{mutableStateOf(0)}; var customAdhanUri by remember{mutableStateOf(pref.getString("custom_adhan_uri",null))}; var adhanVoice by remember{mutableStateOf(pref.getString("adhan_voice","adam")?:"adam")}; val audioPicker=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){runCatching{ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)};customAdhanUri=uri.toString();pref.edit().putString("custom_adhan_uri",customAdhanUri).apply()}}; var lang by remember{mutableStateOf(pref.getString("lang","ar")?:"ar")}
  var cityId by remember{mutableStateOf(pref.getString("city","alex")?:"alex")}; var method by remember{mutableStateOf(pref.getString("method","egypt")?:"egypt")}; var hanafi by remember{mutableStateOf(pref.getBoolean("hanafi",false))}
  var offsets by remember{mutableStateOf(keys.associateWith{pref.getInt("off_"+it,0)})}
@@ -101,6 +103,13 @@ class MainActivity:ComponentActivity(){
  val selectPrayer = remember { { prayer: String -> selectedPrayer = prayer } }
  val resetSelectedPrayer = remember { { selectedPrayer = null } }
  BackHandler(enabled=page!=0){page=when(page){2->1;1->0;else->0}}
+ if(showExactAlarmDialog) AlertDialog(
+  onDismissRequest={showExactAlarmDialog=false},
+  title={Text(if(lang=="ar")"فعّل تنبيهات الصلاة الدقيقة" else "Enable reliable prayer alerts")},
+  text={Text(if(lang=="ar")"أندرويد قد يؤخر تنبيهات الصلاة إذا لم تسمح للتطبيق باستخدام «المنبهات والتذكيرات». فعّل الإذن حتى يصل التنبيه في موعد الصلاة، ثم ارجع للتطبيق." else "Android may delay prayer alerts unless LaZine Prayer is allowed to schedule exact alarms. Enable Alarms & reminders, then return to the app.")},
+  confirmButton={TextButton(onClick={showExactAlarmDialog=false; if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S) runCatching{ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:${ctx.packageName}")))}}){Text(if(lang=="ar")"فتح الإعدادات" else "Open settings")}},
+  dismissButton={TextButton(onClick={showExactAlarmDialog=false}){Text(if(lang=="ar")"لاحقًا" else "Later")}}
+ )
  LaunchedEffect(Unit){if(!pref.getBoolean("mode_v3_migrated",false))pref.edit().putBoolean("mode_v3_migrated",true).apply()}
  LaunchedEffect(lang,cityId,method,hanafi,offsets,modes,adhanVoice){val e=pref.edit().putString("adhan_voice",adhanVoice).putString("lang",lang).putString("city",cityId).putString("method",method).putBoolean("hanafi",hanafi);offsets.forEach{(k,v)->e.putInt("off_"+k,v)};modes.forEach{(k,v)->e.putString("mode_"+k,v)};e.apply()}
  val city=cityList.first{it.id==cityId}; val zone=ZoneId.of(city.zone); val nowMillis=remember(refresh,cityId,method,hanafi,offsets){System.currentTimeMillis()}; val now=Instant.ofEpochMilli(nowMillis); val clock=now.atZone(zone); val date=clock.toLocalDate()
@@ -131,7 +140,7 @@ class MainActivity:ComponentActivity(){
   when(targetPage){
    0->Home(lang,city,date,hijri,times,selectedPrayer,countdownName,selectedTarget,nextName,selectPrayer,resetSelectedPrayer)
    1->SettingsScreen(lang,{lang=it},cityId,{cityId=it},method,{method=it},hanafi,{hanafi=it},offsets,{offsets=it},modes,{modes=it},
-    {if(Build.VERSION.SDK_INT>=31)runCatching{ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))};if(Build.VERSION.SDK_INT>=33)runCatching{ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}},
+    {if(Build.VERSION.SDK_INT>=31 && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms())runCatching{ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))};if(Build.VERSION.SDK_INT>=33)runCatching{ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}},
     {page=2},{open("https://github.com/ZineFather/LaZine-Prayer")},{audioPicker.launch(arrayOf("audio/*"))},{customAdhanUri=null;pref.edit().remove("custom_adhan_uri").apply()},customAdhanUri,adhanVoice,{adhanVoice=it},{page=0})
    else->Developer(lang,{page=1})
   }
@@ -253,4 +262,29 @@ private fun createChannel(c:Context){if(Build.VERSION.SDK_INT>=26){val nm=c.getS
  short.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION),android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build())
  val silent=NotificationChannel("prayer_silent_v2","Silent prayer notifications",NotificationManager.IMPORTANCE_LOW);silent.setSound(null,null);silent.enableVibration(false)
  nm.createNotificationChannel(alarm);nm.createNotificationChannel(normal);nm.createNotificationChannel(short);nm.createNotificationChannel(silent)}}
-internal fun scheduleAlarms(c:Context,t:PrayerTimes,d:LocalDate,modes:Map<String,String>,zoneName:String){val am=c.getSystemService(AlarmManager::class.java);val zone=ZoneId.of(zoneName);val now=System.currentTimeMillis();t.entries().filter{it.first in keys}.forEach{(k,v)->if(modes[k]=="OFF")return@forEach;val at=d.atStartOfDay(zone).toEpochSecond()*1000+(v*3600000.0).toLong();if(at<=now)return@forEach;val i=Intent(c,PrayerAlarmReceiver::class.java).putExtra("prayer",k);val pi=PendingIntent.getBroadcast(c,d.toEpochDay().toInt()*10+keys.indexOf(k)+1,i,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE);runCatching{if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms())am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi) else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)}}}
+internal fun scheduleAlarms(c:Context,t:PrayerTimes,d:LocalDate,modes:Map<String,String>,zoneName:String){
+ val am=c.getSystemService(AlarmManager::class.java)
+ val zone=ZoneId.of(zoneName)
+ val now=System.currentTimeMillis()
+ t.entries().filter{it.first in keys}.forEach{(k,v)->
+  val requestCode=d.toEpochDay().toInt()*10+keys.indexOf(k)+1
+  val i=Intent(c,PrayerAlarmReceiver::class.java).setAction("com.zine.prayer.PRAYER_ALARM").putExtra("prayer",k)
+  val pi=PendingIntent.getBroadcast(c,requestCode,i,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  if(modes[k]=="OFF"){am.cancel(pi);pi.cancel();return@forEach}
+  val at=d.atStartOfDay(zone).toEpochSecond()*1000L+(v*3600000.0).toLong()
+  if(at<=now){am.cancel(pi);return@forEach}
+  try{
+   if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){
+    android.util.Log.w("LaZinePrayer","Exact-alarm permission missing; using best-effort alarm for $k at $at")
+    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)
+   }else{
+    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)
+    android.util.Log.i("LaZinePrayer","Scheduled exact $k alarm at $at")
+   }
+  }catch(e:SecurityException){
+   android.util.Log.e("LaZinePrayer","Could not schedule $k alarm; check Alarms & reminders permission",e)
+  }catch(e:RuntimeException){
+   android.util.Log.e("LaZinePrayer","Could not schedule $k alarm",e)
+  }
+ }
+}
