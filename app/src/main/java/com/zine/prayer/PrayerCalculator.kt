@@ -6,6 +6,12 @@ data class PrayerTimes(val fajr:Double,val sunrise:Double,val dhuhr:Double,val a
  fun entries()=listOf("fajr" to fajr,"sunrise" to sunrise,"dhuhr" to dhuhr,"asr" to asr,"maghrib" to maghrib,"isha" to isha)
 }
 object PrayerCalculator {
+ fun instantMillis(date:LocalDate,hours:Double,zone:ZoneId):Long {
+  val totalMinutes=(hours*60.0).roundToInt()
+  val dayOffset=Math.floorDiv(totalMinutes,1440)
+  val minuteOfDay=Math.floorMod(totalMinutes,1440)
+  return date.plusDays(dayOffset.toLong()).atTime(minuteOfDay/60,minuteOfDay%60).atZone(zone).toInstant().toEpochMilli()
+ }
  fun calculate(date:LocalDate,lat:Double,lon:Double,zone:ZoneId,hanafi:Boolean=false,offsets:Map<String,Int> = emptyMap(),method:String="egypt"):PrayerTimes {
   val jd=date.toEpochDay().toDouble()+2440587.5; val t=(jd-2451545.0)/36525.0
   val l0=norm(280.46646+t*(36000.76983+0.0003032*t)); val m=357.52911+t*(35999.05029-0.0001537*t)
