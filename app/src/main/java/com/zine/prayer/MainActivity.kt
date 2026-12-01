@@ -118,7 +118,7 @@ class MainActivity:ComponentActivity(){
  val tomorrowTimes=remember(tomorrow,city,hanafi,offsets,method){PrayerCalculator.calculate(tomorrow,city.lat,city.lon,zone,hanafi,offsets,method)}
  val upcoming=(listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first in keys}.map{(key,hour)->Triple(key,PrayerCalculator.instantMillis(day,hour,zone),hour)}}.filter{it.second>nowMillis}.minByOrNull{it.second}!!
  val nextName=upcoming.first
- val selectedTarget=if(selectedPrayer==null) upcoming.second else (listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first==selectedPrayer}.map{(_,hour)->day.atStartOfDay(zone).toEpochSecond()*1000L+(hour*3_600_000.0).toLong()}}.filter{it>nowMillis}.minOrNull()?:upcoming.second
+ val selectedTarget=if(selectedPrayer==null) upcoming.second else (listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first==selectedPrayer}.map{(_,hour)->PrayerCalculator.instantMillis(day,hour,zone)}}.filter{it>nowMillis}.minOrNull()?:upcoming.second
  val countdownName=selectedPrayer?:nextName
  val hijri=runCatching{HijrahDate.from(date).toString()}.getOrDefault("")
  LaunchedEffect(upcoming.second,page){if(page==0){delay((upcoming.second-System.currentTimeMillis()).coerceAtLeast(1000L));refresh++}}
