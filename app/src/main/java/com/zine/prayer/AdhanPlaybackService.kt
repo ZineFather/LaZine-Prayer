@@ -41,6 +41,7 @@ class AdhanPlaybackService : Service() {
             val media = MediaPlayer()
             player = media
             media.setAudioAttributes(attributes)
+            media.setWakeMode(applicationContext, android.os.PowerManager.PARTIAL_WAKE_LOCK)
             media.setVolume(1.0f, 1.0f)
             media.isLooping = false
             media.setOnCompletionListener { stopPlayback() }
