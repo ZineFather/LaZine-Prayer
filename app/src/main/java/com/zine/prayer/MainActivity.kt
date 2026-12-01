@@ -270,7 +270,7 @@ internal fun scheduleAlarms(c:Context,t:PrayerTimes,d:LocalDate,modes:Map<String
   val i=Intent(c,PrayerAlarmReceiver::class.java).setAction("com.zine.prayer.PRAYER_ALARM").putExtra("prayer",k)
   val pi=PendingIntent.getBroadcast(c,requestCode,i,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   if(modes[k]=="OFF"){am.cancel(pi);pi.cancel();return@forEach}
-  val at=d.atStartOfDay(zone).toEpochSecond()*1000L+(v*3600000.0).toLong()
+  val at=PrayerCalculator.instantMillis(d,v,zone)
   if(at<=now){am.cancel(pi);return@forEach}
   try{
    if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){
