@@ -111,18 +111,17 @@ class MainActivity:ComponentActivity(){
   dismissButton={TextButton(onClick={showExactAlarmDialog=false}){Text(if(lang=="ar")"لاحقًا" else "Later")}}
  )
  LaunchedEffect(Unit){if(!pref.getBoolean("mode_v3_migrated",false))pref.edit().putBoolean("mode_v3_migrated",true).apply()}
- LaunchedEffect(lang,cityId,method,hanafi,offsets,modes,adhanVoice){val e=pref.edit().putString("adhan_voice",adhanVoice).putString("lang",lang).putString("city",cityId).putString("method",method).putBoolean("hanafi",hanafi);offsets.forEach{(k,v)->e.putInt("off_"+k,v)};modes.forEach{(k,v)->e.putString("mode_"+k,v)};e.apply()}
+ LaunchedEffect(lang,cityId,method,hanafi,offsets,modes,adhanVoice){val e=pref.edit().putString("adhan_voice",adhanVoice).putString("lang",lang).putString("city",cityId).putString("method",method).putBoolean("hanafi",hanafi);offsets.forEach{(k,v)->e.putInt("off_"+k,v)};modes.forEach{(k,v)->e.putString("mode_"+k,v)};e.apply();reschedulePrayerAlarms(ctx)}
  val city=cityList.first{it.id==cityId}; val zone=ZoneId.of(city.zone); val nowMillis=remember(refresh,cityId,method,hanafi,offsets){System.currentTimeMillis()}; val now=Instant.ofEpochMilli(nowMillis); val clock=now.atZone(zone); val date=clock.toLocalDate()
  val times=remember(date,city,hanafi,offsets,method){PrayerCalculator.calculate(date,city.lat,city.lon,zone,hanafi,offsets,method)}
  val tomorrow=date.plusDays(1)
  val tomorrowTimes=remember(tomorrow,city,hanafi,offsets,method){PrayerCalculator.calculate(tomorrow,city.lat,city.lon,zone,hanafi,offsets,method)}
- val upcoming=(listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first in keys}.map{(key,hour)->Triple(key,day.atStartOfDay(zone).toEpochSecond()*1000L+(hour*3_600_000.0).toLong(),hour)}}.filter{it.second>nowMillis}.minByOrNull{it.second}!!
+ val upcoming=(listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first in keys}.map{(key,hour)->Triple(key,PrayerCalculator.instantMillis(day,hour,zone),hour)}}.filter{it.second>nowMillis}.minByOrNull{it.second}!!
  val nextName=upcoming.first
  val selectedTarget=if(selectedPrayer==null) upcoming.second else (listOf(date to times,tomorrow to tomorrowTimes)).flatMap{(day,pt)->pt.entries().filter{it.first==selectedPrayer}.map{(_,hour)->day.atStartOfDay(zone).toEpochSecond()*1000L+(hour*3_600_000.0).toLong()}}.filter{it>nowMillis}.minOrNull()?:upcoming.second
  val countdownName=selectedPrayer?:nextName
  val hijri=runCatching{HijrahDate.from(date).toString()}.getOrDefault("")
  LaunchedEffect(upcoming.second,page){if(page==0){delay((upcoming.second-System.currentTimeMillis()).coerceAtLeast(1000L));refresh++}}
- LaunchedEffect(times,date,modes,city,hanafi,offsets,method){reschedulePrayerAlarms(ctx)}
  Column(Modifier.fillMaxSize().statusBarsPadding()){
   CompositionLocalProvider(LocalLayoutDirection provides if(lang=="ar")LayoutDirection.Rtl else LayoutDirection.Ltr){
   Row(Modifier.fillMaxWidth().padding(horizontal=18.dp, vertical=12.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
