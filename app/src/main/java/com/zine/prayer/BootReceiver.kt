@@ -34,10 +34,17 @@ internal fun reschedulePrayerAlarms(context:Context){
  val pi=PendingIntent.getBroadcast(context,9012,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
  val alarm=context.getSystemService(AlarmManager::class.java)
  runCatching{
-  if(Build.VERSION.SDK_INT>=31&&!alarm.canScheduleExactAlarms()) alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,refreshAt,pi)
-  else alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,refreshAt,pi)
+  if(Build.VERSION.SDK_INT>=31&&!alarm.canScheduleExactAlarms()) {
+   android.util.Log.w("LaZinePrayer","Exact-alarm access is missing; scheduling a best-effort inexact refresh")
+   alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,refreshAt,pi)
+  } else {
+   alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,refreshAt,pi)
+  }
  }
 }
 class BootReceiver:BroadcastReceiver(){
- override fun onReceive(context:Context,intent:Intent){reschedulePrayerAlarms(context)}
+ override fun onReceive(context:Context,intent:Intent){
+  android.util.Log.i("LaZinePrayer","Rescheduling prayer alarms after ${intent.action}")
+  reschedulePrayerAlarms(context)
+ }
 }
