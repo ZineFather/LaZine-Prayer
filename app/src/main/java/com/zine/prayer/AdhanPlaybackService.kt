@@ -56,7 +56,6 @@ class AdhanPlaybackService : Service() {
                     "aqib" -> R.raw.adhan_aqib
                     "andrewler" -> R.raw.adhan_andrewler
                     "ejaz215" -> R.raw.adhan_ejaz215
-                    "aishatu_full" -> R.raw.adhan_aishatu
                     "makkah2013" -> R.raw.adhan_makkah
                     else -> R.raw.adhan
                 }
