@@ -8,7 +8,7 @@ import android.app.Service
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
-import android.net.Uri
+import android.net.Uri\nimport java.io.File\nimport java.net.URL
 import android.os.Build
 import android.os.IBinder
 
@@ -48,14 +48,38 @@ class AdhanPlaybackService : Service() {
             media.setOnErrorListener { _, _, _ -> stopPlayback(); true }
             if (customUri != null) {
                 media.setDataSource(this, Uri.parse(customUri))
+                media.setOnPreparedListener { mp -> if (player === mp) mp.start() }
+                media.prepareAsync()
+            } else if (selectedVoice == "ejaz215" || selectedVoice == "aishatu_full") {
+                val cached = File(cacheDir, "adhan_$selectedVoice.ogg")
+                val source = when (selectedVoice) {
+                    "ejaz215" -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg"
+                    else -> "https://commons.wikimedia.org/wiki/Special:Redirect/file/Muslim_calling_to_prayer.ogg"
+                }
+                Thread {
+                    try {
+                        if (!cached.exists() || cached.length() < 10000L) {
+                            val connection = URL(source).openConnection()
+                            connection.connectTimeout = 15000
+                            connection.readTimeout = 30000
+                            connection.getInputStream().use { input -> cached.outputStream().use { output -> input.copyTo(output) } }
+                        }
+                        if (!cached.exists() || cached.length() < 10000L) throw IllegalStateException("Downloaded audio is empty")
+                        media.setDataSource(cached.absolutePath)
+                        media.setOnPreparedListener { mp -> if (player === mp) mp.start() }
+                        media.prepareAsync()
+                    } catch (_: Exception) {
+                        stopPlayback()
+                    }
+                }.start()
             } else {
                 val audioRes = when (selectedVoice) { "sabah" -> R.raw.adhan_sabah; "aqib" -> R.raw.adhan_aqib; "andrewler" -> R.raw.adhan_andrewler; else -> R.raw.adhan }
                 val afd = resources.openRawResourceFd(audioRes)
                 media.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
+                media.setOnPreparedListener { mp -> if (player === mp) mp.start() }
+                media.prepareAsync()
             }
-            media.setOnPreparedListener { mp -> if (player === mp) mp.start() }
-            media.prepareAsync()
         } catch (_: Exception) {
             stopPlayback()
         }
