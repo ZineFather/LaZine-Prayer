@@ -58,7 +58,7 @@ private val GlassBorder=Color(0x36FFFFFF)
 private val Muted=Color(0xFF9BAEC4)
 private const val PREF="lenzin_prayer_settings"
 private data class AdhanVoice(val id:String,val ar:String,val en:String,val note:String)
-private val adhanVoices=listOf(AdhanVoice("adam","الأذان الأساسي","الأذان الأساسي","الصوت الافتراضي • CC0 1.0"),AdhanVoice("sabah","صباح فخري","صباح فخري","تسجيل صباح فخري • 2:38"),AdhanVoice("aqib","عاقب عزيز","عاقب عزيز","تسجيل منشور باسم عاقب عزيز • CC BY-SA 4.0"),AdhanVoice("andrewler","أندرو لير","أندرو لير","تسجيل أندرو لير • CC BY-SA 4.0"),AdhanVoice("ejaz215","أذان المسجد النبوي","Prophet’s Mosque Adhan","تسجيل ejaz215 • 3:07 • 128 kbps • CC BY 3.0"),AdhanVoice("aishatu_full","أذان بصوت Aishatu98","Adhan by Aishatu98","تسجيل Aishatu98 • 1:42 • 64 kbps • CC0"),AdhanVoice("makkah2013","أذان المسجد الحرام – مكة","Masjid al-Haram, Makkah","تسجيل سيڤولا إسلام • 3:17 • CC BY 3.0"))
+private val adhanVoices=listOf(AdhanVoice("adam","الأذان الأساسي","الأذان الأساسي","الصوت الافتراضي • CC0 1.0"),AdhanVoice("sabah","صباح فخري","صباح فخري","تسجيل صباح فخري • 2:38"),AdhanVoice("aqib","عاقب عزيز","عاقب عزيز","تسجيل منشور باسم عاقب عزيز • CC BY-SA 4.0"),AdhanVoice("andrewler","أندرو لير","أندرو لير","تسجيل أندرو لير • CC BY-SA 4.0"),AdhanVoice("ejaz215","أذان المسجد النبوي","Prophet’s Mosque Adhan","تسجيل ejaz215 • 3:07 • 128 kbps • CC BY 3.0"),AdhanVoice("makkah2013","أذان المسجد الحرام – مكة","Masjid al-Haram, Makkah","تسجيل سيڤولا إسلام • 3:17 • CC BY 3.0"))
 private data class City(val id:String,val ar:String,val en:String,val lat:Double,val lon:Double,val zone:String="Africa/Cairo")
 private val cityList=listOf(
  City("alex","الإسكندرية","Alexandria",31.2001,29.9187,"Africa/Cairo"),
