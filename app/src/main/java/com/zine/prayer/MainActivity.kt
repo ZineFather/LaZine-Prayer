@@ -60,7 +60,32 @@ private const val PREF="lenzin_prayer_settings"
 private data class AdhanVoice(val id:String,val ar:String,val en:String,val note:String)
 private val adhanVoices=listOf(AdhanVoice("adam","الأذان الأساسي","الأذان الأساسي","تسجيل آدم سيناجدا • CC0 1.0"),AdhanVoice("sabah","صباح فخري","صباح فخري","الملكية العامة • 2:38"),AdhanVoice("aqib","عاقب عزيز","عاقب عزيز","تسجيل عاقب عزيز • CC BY-SA 4.0"),AdhanVoice("andrewler","أندرو لير","أندرو لير","تسجيل أندرو لير • CC BY-SA 4.0"))
 private data class City(val id:String,val ar:String,val en:String,val lat:Double,val lon:Double,val zone:String="Africa/Cairo")
-private val cityList=listOf(City("alex","الإسكندرية","Alexandria",31.2001,29.9187),City("cairo","القاهرة","Cairo",30.0444,31.2357),City("mecca","مكة المكرمة","Makkah",21.4225,39.8262,"Asia/Riyadh"))
+private val cityList=listOf(
+ City("alex","الإسكندرية","Alexandria",31.2001,29.9187,"Africa/Cairo"),
+ City("cairo","القاهرة","Cairo",30.0444,31.2357,"Africa/Cairo"),
+ City("giza","الجيزة","Giza",29.9870,31.2118,"Africa/Cairo"),
+ City("mecca","مكة المكرمة","Makkah",21.4225,39.8262,"Asia/Riyadh"),
+ City("medina","المدينة المنورة","Madinah",24.4672,39.6111,"Asia/Riyadh"),
+ City("riyadh","الرياض","Riyadh",24.7136,46.6753,"Asia/Riyadh"),
+ City("jeddah","جدة","Jeddah",21.4858,39.1925,"Asia/Riyadh"),
+ City("dubai","دبي","Dubai",25.2048,55.2708,"Asia/Dubai"),
+ City("abu_dhabi","أبوظبي","Abu Dhabi",24.4539,54.3773,"Asia/Dubai"),
+ City("kuwait","الكويت","Kuwait City",29.3759,47.9774,"Asia/Kuwait"),
+ City("doha","الدوحة","Doha",25.2854,51.5310,"Asia/Qatar"),
+ City("amman","عمّان","Amman",31.9539,35.9106,"Asia/Amman"),
+ City("jerusalem","القدس","Jerusalem",31.7683,35.2137,"Asia/Jerusalem"),
+ City("istanbul","إسطنبول","Istanbul",41.0082,28.9784,"Europe/Istanbul"),
+ City("london","لندن","London",51.5072,-0.1276,"Europe/London"),
+ City("paris","باريس","Paris",48.8566,2.3522,"Europe/Paris"),
+ City("berlin","برلين","Berlin",52.5200,13.4050,"Europe/Berlin"),
+ City("new_york","نيويورك","New York",40.7128,-74.0060,"America/New_York"),
+ City("toronto","تورونتو","Toronto",43.6532,-79.3832,"America/Toronto"),
+ City("kuala_lumpur","كوالالمبور","Kuala Lumpur",3.1390,101.6869,"Asia/Kuala_Lumpur"),
+ City("jakarta","جاكرتا","Jakarta", -6.2088,106.8456,"Asia/Jakarta"),
+ City("karachi","كراتشي","Karachi",24.8607,67.0011,"Asia/Karachi"),
+ City("delhi","نيودلهي","New Delhi",28.6139,77.2090,"Asia/Kolkata"),
+ City("singapore","سنغافورة","Singapore",1.3521,103.8198,"Asia/Singapore")
+)
 private val keys=listOf("fajr","dhuhr","asr","maghrib","isha")
 private val arNames=mapOf("fajr" to "الفجر","sunrise" to "الشروق","dhuhr" to "الظهر","asr" to "العصر","maghrib" to "المغرب","isha" to "العشاء")
 private val enNames=mapOf("fajr" to "Fajr","sunrise" to "Sunrise","dhuhr" to "Dhuhr","asr" to "Asr","maghrib" to "Maghrib","isha" to "Isha")
@@ -216,7 +241,7 @@ class MainActivity:ComponentActivity(){
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(if(ar)"الإعدادات" else "Settings",fontSize=26.sp,fontWeight=FontWeight.Bold);FilledTonalButton(onClick={developerBack()},shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=9.dp)){Text(if(ar)"رجوع  ‹" else "‹  Back",fontWeight=FontWeight.SemiBold)}}
   Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp)){Text(if(ar)"اللغة" else "Language");Row{FilterChip(lang=="ar",{setLang("ar")},{Text("العربية")});Spacer(Modifier.width(8.dp));FilterChip(lang=="en",{setLang("en")},{Text("English")})}}}
   Card(colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(22.dp)){Column(Modifier.padding(14.dp)){Text(if(ar)"المدينة" else "City");cityList.forEach{c->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(city==c.id,{setCity(c.id)});Text(if(ar)c.ar else c.en)}}}}
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder)){Column(Modifier.padding(14.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method");listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA").forEach{(id,label)->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(method==id,{setMethod(id)});Text(label)}}}}
+  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder)){Column(Modifier.padding(14.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method");listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "University of Islamic Sciences, Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura, Makkah").forEach{(id,label)->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(method==id,{setMethod(id)});Text(label)}}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.padding(14.dp)){Text(if(ar)"حساب العصر" else "Asr method");Row(verticalAlignment=Alignment.CenterVertically){RadioButton(!hanafi,{setHanafi(false)});Text(if(ar)"قياسي" else "Standard")};Row(verticalAlignment=Alignment.CenterVertically){RadioButton(hanafi,{setHanafi(true)});Text(if(ar)"حنفي" else "Hanafi")}}}
   Text(if(ar)"تعديل المواقيت بالدقائق" else "Minute adjustments",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
   keys.forEach{k->Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(if(ar)arNames[k]!! else enNames[k]!!);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)-1)))}){Text("−")};Text((offs[k]?:0).toString(),color=MaterialTheme.colorScheme.primary);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)+1)))}){Text("+")}}}}

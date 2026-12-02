@@ -25,8 +25,8 @@ object PrayerCalculator {
   fun ha(alt:Double):Double { val v=((sin(rad(alt))-sin(rlat)*sin(decl))/(cos(rlat)*cos(decl))).coerceIn(-1.0,1.0); return Math.toDegrees(acos(v))/15.0 }
   val asrAlt=Math.toDegrees(atan(1.0/((if(hanafi)2.0 else 1.0)+tan(abs(rlat-decl)))))
   fun adj(k:String,v:Double)=v+(offsets[k]?:0)/60.0
-  val fajrAngle=when(method){"mwl"->18.0;"isna"->15.0;else->19.5}
-  val ishaAngle=when(method){"mwl"->17.0;"isna"->15.0;else->17.5}
+  val fajrAngle=when(method){"mwl"->18.0;"isna"->15.0;"karachi"->18.0;"dubai"->18.2;"kuwait"->18.0;"qatar"->18.0;"singapore"->20.0;"turkey"->18.0;"ummalqura"->18.5;else->19.5}
+  val ishaAngle=when(method){"mwl"->17.0;"isna"->15.0;"karachi"->18.0;"dubai"->18.2;"kuwait"->17.5;"qatar"->18.0;"singapore"->18.0;"turkey"->17.0;"ummalqura"->18.5;else->17.5}
   return PrayerTimes(adj("fajr",noon-ha(-fajrAngle)),adj("sunrise",noon-ha(-0.833)),adj("dhuhr",noon+2.0/60),adj("asr",noon+ha(asrAlt)),adj("maghrib",noon+ha(-0.833)),adj("isha",noon+ha(-ishaAngle)))
  }
  fun format(v:Double,language:String="en"):String { val total=(((v*60).roundToInt()%1440)+1440)%1440;val h=total/60;val h12=if(h%12==0)12 else h%12;val suffix=if(language=="ar"){if(h<12)"ص" else "م"}else{if(h<12)"AM" else "PM"};return if(language=="ar")"%02d:%02d %s".format(java.util.Locale("ar"),h12,total%60,suffix) else "%02d:%02d %s".format(java.util.Locale.US,h12,total%60,suffix) }
