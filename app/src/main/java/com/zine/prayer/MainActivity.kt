@@ -297,6 +297,8 @@ class MainActivity:ComponentActivity(){
  var adhkarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("adhkar_enabled",true))}
  var suhoorEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_suhoor_enabled",false))}
  var iftarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_iftar_enabled",false))}
+ var fridayEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("friday_reminder_enabled",true))}
+ var seasonalEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("seasonal_reminders_enabled",true))}
  val ramadanActive=runCatching{HijrahDate.from(LocalDate.now()).get(java.time.temporal.ChronoField.MONTH_OF_YEAR)==9}.getOrDefault(false)
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
   var section by remember{mutableStateOf("general")}
@@ -328,8 +330,18 @@ class MainActivity:ComponentActivity(){
    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
     Text(if(ar)"التذكيرات اليومية والموسمية" else "Daily & seasonal reminders",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-     Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"٧ صباحًا • ١٢ ظهرًا • ٨ مساءً" else "7:00 AM • 12:00 PM • 8:00 PM",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+     Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"٧ ص • ١١ ص • ٣ م • ٧ م" else "7 AM • 11 AM • 3 PM • 7 PM",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=adhkarEnabled,onCheckedChange={adhkarEnabled=it;reminderPrefs.edit().putBoolean("adhkar_enabled",it).apply();scheduleDailyAdhkarAlarms(ctx)})
+    }
+    HorizontalDivider(color=GlassBorder)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+     Column(Modifier.weight(1f)){Text(if(ar)"تذكير الجمعة" else "Friday reminders");Text(if(ar)"صلاة الجمعة • سورة الكهف • الصلاة على النبي ﷺ" else "Jumu’ah prayer • Al-Kahf • Salawat",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+     Switch(checked=fridayEnabled,onCheckedChange={fridayEnabled=it;reminderPrefs.edit().putBoolean("friday_reminder_enabled",it).apply()})
+    }
+    HorizontalDivider(color=GlassBorder)
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+     Column(Modifier.weight(1f)){Text(if(ar)"المناسبات الهجرية والموسمية" else "Hijri & seasonal occasions");Text(if(ar)"تذكيرات المناسبات والأيام الإسلامية" else "Islamic dates and seasonal reminders",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+     Switch(checked=seasonalEnabled,onCheckedChange={seasonalEnabled=it;reminderPrefs.edit().putBoolean("seasonal_reminders_enabled",it).apply()})
     }
     HorizontalDivider(color=GlassBorder)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
