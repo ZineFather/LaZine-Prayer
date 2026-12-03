@@ -215,7 +215,6 @@ class MainActivity:ComponentActivity(){
   }
   }
   }
-  Spacer(Modifier.weight(1f))
   NavigationBar(containerColor=Color(0xE60B111B),modifier=Modifier.navigationBarsPadding()){NavigationBarItem(page==0,{page=0},icon={Text("⌂")},label={Text(if(lang=="ar")"الرئيسية" else "Home")});NavigationBarItem(page==3,{page=3},icon={Text("Q")},label={Text(if(lang=="ar")"القبلة" else "Qibla")});NavigationBarItem(page==4,{page=4},icon={Text("✓")},label={Text(if(lang=="ar")"متابعة" else "Track")});NavigationBarItem(page==1||page==2,{page=1},icon={Text("⚙")},label={Text(if(lang=="ar")"الإعدادات" else "Settings")})}
  }
 }
