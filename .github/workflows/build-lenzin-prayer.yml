@@ -138,19 +138,21 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.1.6
-            - إصلاح المساحة الفارغة الكبيرة: إزالة Spacer إضافي كان يقسم مساحة المحتوى إلى نصفين، ليأخذ محتوى الصفحة كامل المساحة المتاحة ويظل شريط التنقل ثابتًا.
-            - إصلاح تنزيل التحديثات: حفظ ملفات APK في مجلد Downloads العام بدل مجلد التطبيق المخفي، مع دعم التنزيل عبر الشبكات المقننة وإظهار مسار الملف بعد اكتماله.\n            - إعادة تصميم مركز التحديثات بواجهة داكنة مرتبة، وعرض الإصدار المثبّت والأحدث وسجل التغييرات داخل التطبيق.
-            - تقسيم الإعدادات إلى أقسام واضحة لتقليل الزحام وتسهيل التنقل.
-            - تذكيرات الأذكار في 07:00 و12:00 و20:00، وتفتح الأذكار المناسبة عند الضغط على الإشعار.
-            - إيقاف تذكيرات الإمساك والإفطار افتراضيًا حتى دخول رمضان، مع تذكير أسبوعي بالمدة المتبقية.
-            - أوضاع مظهر فاتح وداكن وتلقائي، ونسخ احتياطي واستعادة محليان.
+            ## 🇪🇬 الجديد في 5.1.7
+            - تنزيل التحديث أصبح يتبعه إشعار «التحديث جاهز للتثبيت»؛ الضغط عليه يفتح مُثبّت أندرويد مباشرة، مع تأكيد التثبيت المعتاد من النظام.
+            - يطلب التطبيق إذن تثبيت التطبيقات من هذا المصدر عند الحاجة، ثم يكمل فتح ملف APK الذي تم تنزيله.
+            - إعادة تصميم Widgets الأربعة بخلفية متدرجة كحلية، حدود هادئة، وتباعد وقراءة أوضح.
+            - توسيع تذكيرات الأذكار إلى أربع مرات يوميًا: 07:00 و11:00 و15:00 و19:00، مع محتوى منفصل لأذكار منتصف اليوم.
+            - إضافة مفاتيح مستقلة لتذكير الجمعة والمناسبات الهجرية والموسمية.
+            - الحفاظ على مواقيت الصلاة، أذان الصلاة، تذكيرات رمضان، النسخ الاحتياطي، ومركز التحديثات.
 
-            ## 🇬🇧 What's new in 5.1.6\n            - Fixed the home layout by removing an extra weighted spacer that cut the scroll viewport in half; the active page now receives the full available height above the bottom navigation.
-            - Settings are grouped into focused sections for cleaner navigation.
-            - Adhkar reminders at 07:00, 12:00, and 20:00; tapping opens the relevant adhkar screen.
-            - Suhoor and Iftar alerts are off until Ramadan begins; a weekly Ramadan countdown remains.
-            - Light/dark/system themes and local backup/restore remain available.
+            ## 🇬🇧 What's new in 5.1.7
+            - Completed APK downloads now show an Install update notification; tapping it opens Android's package installer, which still requires the normal system confirmation.
+            - Requests the per-source install permission when Android requires it, then resumes the installer flow.
+            - Redesigned all four home-screen widgets with a navy gradient surface, subtle borders, and clearer spacing.
+            - Expanded adhkar reminders to 07:00, 11:00, 15:00, and 19:00, with a separate midday dhikr set.
+            - Added independent switches for Friday and Hijri/seasonal reminders.
+            - Preserved prayer times, Adhan, Ramadan reminders, local backup, and the update center.
 
             ## 🇪🇬 السابق في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
