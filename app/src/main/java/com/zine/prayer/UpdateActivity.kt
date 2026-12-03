@@ -258,9 +258,11 @@ class UpdateActivity : Activity() {
                 .setDescription(if (isArabic) "تحميل تحديث LaZine Prayer" else "Downloading LaZine Prayer update")
                 .setMimeType("application/vnd.android.package-archive")
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, apkName)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, apkName)
             (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-            status.text = if (isArabic) "بدأ التحميل. افتح إشعار اكتمال التنزيل لبدء التثبيت." else "Download started. Tap the completed-download notification to install."
+            status.text = if (isArabic) "بدأ التحميل. عند اكتماله ستجد ملف APK داخل مجلد Downloads في ذاكرة الهاتف." else "Download started. When complete, the APK will be in your phone storage Downloads folder."
         } catch (_: Exception) {
             status.text = if (isArabic) "تعذر بدء التحميل." else "Could not start the download."
         }
