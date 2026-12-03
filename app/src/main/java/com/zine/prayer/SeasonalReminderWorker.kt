@@ -27,9 +27,7 @@ private const val PREFS = "lenzin_prayer_settings"
 
 internal fun scheduleLaZineReminders(context: Context) {
     createReminderChannel(context)
-    val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-    val seasonal = PeriodicWorkRequestBuilder<SeasonalReminderWorker>(12, TimeUnit.HOURS)
-        .setConstraints(network).build()
+    val seasonal = PeriodicWorkRequestBuilder<SeasonalReminderWorker>(12, TimeUnit.HOURS).build()
     WorkManager.getInstance(context).enqueueUniquePeriodicWork(
         "lazine_seasonal_feed", ExistingPeriodicWorkPolicy.KEEP, seasonal
     )
@@ -62,12 +60,14 @@ private fun notify(context: Context, id: Int, title: String, body: String) {
 class SeasonalReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         return try {
-            val connection = (URL(SEASONAL_URL).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 8000; readTimeout = 8000; requestMethod = "GET"
-            }
-            val payload = connection.inputStream.bufferedReader().use { it.readText() }
-            connection.disconnect()
-            val events = JSONArray(payload)
+            val events = try {
+                val connection = (URL(SEASONAL_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000; readTimeout = 8000; requestMethod = "GET"
+                }
+                val payload = connection.inputStream.bufferedReader().use { it.readText() }
+                connection.disconnect()
+                JSONArray(payload)
+            } catch (_: Exception) { JSONArray() }
             val today = LocalDate.now()
             for (i in 0 until events.length()) {
                 val event = events.getJSONObject(i)
