@@ -52,7 +52,7 @@ class UpdateActivity:Activity(){
     val asset=chosen?:error("No matching APK asset")
     apkUrl=asset.optString("browser_download_url");apkName=asset.optString("name")
     val releaseName=root.optString("name",root.optString("tag_name"));val body=root.optString("body","")
-    val remoteVersion=Regex("[0-9]+(\\\\.[0-9]+)+").find(root.optString("tag_name")+" "+releaseName)?.value.orEmpty()
+    val remoteVersion=Regex("[0-9]+([.][0-9]+)+").find(root.optString("tag_name")+" "+releaseName)?.value.orEmpty()
     updateAvailable=remoteVersion.isNotBlank() && compareVersions(remoteVersion,installedVersion())>0
     runOnUiThread{status.text=if(updateAvailable)(if(ar)"يتوفر تحديث: " else "Update available: ")+releaseName else (if(ar)"تطبيقك محدث: " else "You are up to date: ")+releaseName;notes.text=body.ifBlank{if(ar)"لا توجد ملاحظات إصدار." else "No release notes."};download.isEnabled=updateAvailable&&!apkUrl.isNullOrBlank();download.text=if(updateAvailable)(if(ar)"تحميل " else "Download ")+apkName else if(ar)"لا يوجد تحديث جديد" else "No update available";check.isEnabled=true}
    }catch(e:Exception){runOnUiThread{status.text=if(ar)"فشل الفحص: تحقق من الإنترنت وحاول مجددًا." else "Update check failed. Check internet and retry.";check.isEnabled=true}}

@@ -94,7 +94,9 @@ jobs:
             echo "Checking $APK"
             unzip -t "$APK"
             "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
-            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+            CERT_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")
+            printf '%s\n' "$CERT_OUTPUT"
+            grep -Fq "certificate SHA-256 digest: 79af3b7ef9d6b8014f6218482c165231e546fb85970687ed350af99fc9bae725" <<< "$CERT_OUTPUT"
           done
 
           "$BUILD_TOOLS/aapt" dump badging "$MODERN_APK" | tee /tmp/modern-badging.txt
@@ -134,6 +136,7 @@ jobs:
 
             ## 🇪🇬 التغييرات
             - شاشة Check Updates داخل التطبيق، مع تنزيل APK المناسب لنسخة Modern أو Legacy.
+            - 4 أنواع Widgets: جدول المواقيت الكامل، مختصر، الصلاة القادمة، وعداد رمضان.
             - إصلاح استمرارية توقيع APK: يمنع Workflow إنشاء شهادة جديدة تلقائيًا.
             الإصدار يحتوي على ملفين:
             - **Android 7 Legacy:** للأجهزة التي تعمل بنظام Android 7.0 أو 7.1 (API 24–25).
@@ -141,6 +144,7 @@ jobs:
 
             ## 🇬🇧 What's changed
             - In-app Check Updates screen with the matching Modern or Legacy APK download.
+            - Four home-screen widgets: full prayer schedule, compact, next prayer, and Ramadan countdown.
             - Signing continuity guard: CI refuses to silently generate a new certificate.
             This release includes two APKs:
             - **Android 7 Legacy:** for Android 7.0 and 7.1 devices (API 24–25).
