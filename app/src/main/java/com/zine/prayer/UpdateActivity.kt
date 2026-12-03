@@ -29,7 +29,7 @@ class UpdateActivity:Activity(){
   val ar=getSharedPreferences("lenzin_prayer_settings",0).getString("lang","ar")=="ar"
   val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(24),dp(20),dp(24));setBackgroundColor(0xFF050609.toInt())}
   val title=TextView(this).apply{text=if(ar)"تحديث LaZine Prayer" else "LaZine Prayer Updates";textSize=24f;setTextColor(0xFFF2F6FC.toInt());gravity=Gravity.CENTER_VERTICAL}
-  status=TextView(this).apply{text=if(ar)"الإصدار المثبت: ${BuildConfig.VERSION_NAME}" else "Installed version: ${BuildConfig.VERSION_NAME}";textSize=14f;setTextColor(0xFF8CC7FF.toInt());setPadding(0,dp(16),0,dp(16))}
+  status=TextView(this).apply{text=if(ar)"الإصدار المثبت: ${(packageManager.getPackageInfo(packageName,0).versionName ?: "?")}" else "Installed version: ${(packageManager.getPackageInfo(packageName,0).versionName ?: "?")}";textSize=14f;setTextColor(0xFF8CC7FF.toInt());setPadding(0,dp(16),0,dp(16))}
   check=Button(this).apply{text=if(ar)"فحص التحديثات" else "Check Updates";setOnClickListener{checkUpdates(ar)}}
   notes=TextView(this).apply{text=if(ar)"تفاصيل الإصدار ستظهر هنا." else "Release notes will appear here.";textSize=14f;setTextColor(0xFFDCE5F0.toInt());setPadding(0,dp(18),0,dp(18))}
   download=Button(this).apply{text=if(ar)"تحميل APK" else "Download APK";isEnabled=false;setOnClickListener{startDownload(ar)}}
@@ -43,7 +43,7 @@ class UpdateActivity:Activity(){
     val c=URL("https://api.github.com/repos/ZineFather/LaZine-Prayer/releases/latest").openConnection() as HttpURLConnection
     c.connectTimeout=12000;c.readTimeout=12000;c.setRequestProperty("Accept","application/vnd.github+json");c.setRequestProperty("User-Agent","LaZine-Prayer")
     val root=JSONObject(c.inputStream.bufferedReader().use{it.readText()});c.disconnect()
-    val assets=root.optJSONArray("assets")?:org.json.JSONArray();val legacy=BuildConfig.APPLICATION_ID.endsWith(".legacy")
+    val assets=root.optJSONArray("assets")?:org.json.JSONArray();val legacy=packageName.endsWith(".legacy")
     var chosen:JSONObject?=null
     for(i in 0 until assets.length()){val a=assets.optJSONObject(i)?:continue;val n=a.optString("name");if(n.endsWith(".apk")&&(if(legacy)n.contains("Legacy",true) else n.contains("Modern",true))){chosen=a;break}}
     val asset=chosen?:error("No matching APK asset")
