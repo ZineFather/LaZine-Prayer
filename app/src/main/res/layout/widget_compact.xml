@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="15dp" android:background="@drawable/widget_surface">
- <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="LaZine Prayer" android:textColor="#F5F8FC" android:textStyle="bold" android:textSize="15sp"/>
+ <TextView android:id="@+id/compact_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="LaZine Prayer" android:textColor="#F5F8FC" android:textStyle="bold" android:textSize="15sp"/>
  <TextView android:id="@+id/compact_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="#8CC7FF" android:textStyle="bold" android:textSize="15sp"/>
  <TextView android:id="@+id/compact_ramadan" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#B9C9DA" android:textSize="11sp"/>
 </LinearLayout>
