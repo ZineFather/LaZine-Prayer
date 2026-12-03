@@ -23,6 +23,9 @@ class UpdateActivity:Activity(){
  private lateinit var download:Button
  private var apkUrl:String?=null
  private var apkName:String="LaZinePrayer-update.apk"
+ private var updateAvailable=false
+ private fun installedVersion()=packageManager.getPackageInfo(packageName,0).versionName?: "0"
+ private fun compareVersions(a:String,b:String):Int{val x=a.split(".").map{it.toIntOrNull()?:0};val y=b.split(".").map{it.toIntOrNull()?:0};for(i in 0 until maxOf(x.size,y.size)){val d=(x.getOrNull(i)?:0).compareTo(y.getOrNull(i)?:0);if(d!=0)return d};return 0}
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
@@ -49,7 +52,9 @@ class UpdateActivity:Activity(){
     val asset=chosen?:error("No matching APK asset")
     apkUrl=asset.optString("browser_download_url");apkName=asset.optString("name")
     val releaseName=root.optString("name",root.optString("tag_name"));val body=root.optString("body","")
-    runOnUiThread{status.text=if(ar)"آخر إصدار: $releaseName" else "Latest release: $releaseName";notes.text=body.ifBlank{if(ar)"لا توجد ملاحظات إصدار." else "No release notes."};download.isEnabled=!apkUrl.isNullOrBlank();download.text=if(ar)"تحميل $apkName" else "Download $apkName";check.isEnabled=true}
+    val remoteVersion=Regex("[0-9]+(\\\\.[0-9]+)+").find(root.optString("tag_name")+" "+releaseName)?.value.orEmpty()
+    updateAvailable=remoteVersion.isNotBlank() && compareVersions(remoteVersion,installedVersion())>0
+    runOnUiThread{status.text=if(updateAvailable)(if(ar)"يتوفر تحديث: " else "Update available: ")+releaseName else (if(ar)"تطبيقك محدث: " else "You are up to date: ")+releaseName;notes.text=body.ifBlank{if(ar)"لا توجد ملاحظات إصدار." else "No release notes."};download.isEnabled=updateAvailable&&!apkUrl.isNullOrBlank();download.text=if(updateAvailable)(if(ar)"تحميل " else "Download ")+apkName else if(ar)"لا يوجد تحديث جديد" else "No update available";check.isEnabled=true}
    }catch(e:Exception){runOnUiThread{status.text=if(ar)"فشل الفحص: تحقق من الإنترنت وحاول مجددًا." else "Update check failed. Check internet and retry.";check.isEnabled=true}}
   }
  }
