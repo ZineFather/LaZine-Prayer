@@ -79,6 +79,19 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                     applicationContext.getSharedPreferences(PREFS, 0).edit().putString("sent_event_"+today, event.optString("title_en")).apply()
                 }
             }
+            val hijriToday = HijrahDate.from(today)
+            val hijriMonth = hijriToday.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)
+            val hijriDay = hijriToday.get(java.time.temporal.ChronoField.DAY_OF_MONTH)
+            if ((hijriMonth == 8 && hijriDay == 24) || (hijriMonth == 9 && hijriDay == 1)) {
+                val key = "sent_ramadan_" + today
+                if (applicationContext.getSharedPreferences(PREFS, 0).getBoolean(key, false).not()) {
+                    val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
+                    notify(applicationContext, 7150,
+                        if (ar) if (hijriMonth == 9) "رمضان مبارك" else "رمضان يقترب" else if (hijriMonth == 9) "Ramadan Mubarak" else "Ramadan is approaching",
+                        if (ar) if (hijriMonth == 9) "نسأل الله أن يتقبل منا ومنكم الصيام والقيام." else "باقي نحو أسبوع على رمضان حسب التقويم الهجري المحلي. تابع إعلان رؤية الهلال في بلدك." else if (hijriMonth == 9) "May Allah accept your fasting and prayers." else "About one week remains according to the local Hijri calendar. Check your country's moon-sighting announcement.")
+                    applicationContext.getSharedPreferences(PREFS, 0).edit().putBoolean(key, true).apply()
+                }
+            }
             // Friday reminder is calculated locally; no server date is needed.
             if (today.dayOfWeek.value == 5 && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_friday", "") != today.toString()) {
                 val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
