@@ -68,7 +68,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
             val today = LocalDate.now()
             for (i in 0 until events.length()) {
                 val event = events.getJSONObject(i)
-                if (event.optString("date") == today.toString() && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_event_"+today, "") != event.optString("title_en")) {
+                if (applicationContext.getSharedPreferences(PREFS, 0).getBoolean("seasonal_reminders_enabled", true) && event.optString("date") == today.toString() && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_event_"+today, "") != event.optString("title_en")) {
                     val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
                     notify(applicationContext, 7000 + i,
                         event.optString(if (ar) "title_ar" else "title_en"),
@@ -79,7 +79,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
             val hijriToday = HijrahDate.from(today)
             val hijriMonth = hijriToday.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)
             val hijriDay = hijriToday.get(java.time.temporal.ChronoField.DAY_OF_MONTH)
-            if (hijriMonth != 9 && today.dayOfWeek.value == 1) {
+            if (applicationContext.getSharedPreferences(PREFS, 0).getBoolean("seasonal_reminders_enabled", true) && hijriMonth != 9 && today.dayOfWeek.value == 1) {
                 val weekStart = today.with(java.time.DayOfWeek.MONDAY).toString()
                 val key = "sent_ramadan_week_" + weekStart
                 val prefs = applicationContext.getSharedPreferences(PREFS, 0)
@@ -112,7 +112,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                 "12-10" -> if (ar) "عيد الأضحى المبارك" to "تقبل الله منا ومنكم صالح الأعمال." else "Eid al-Adha Mubarak" to "May Allah accept our good deeds."
                 else -> null
             }
-            if (seasonalMessage != null) {
+            if (applicationContext.getSharedPreferences(PREFS, 0).getBoolean("seasonal_reminders_enabled", true) && seasonalMessage != null) {
                 val key = "sent_hijri_" + today
                 if (applicationContext.getSharedPreferences(PREFS, 0).getString(key, "") != seasonalKey) {
                     notify(applicationContext, 7400, seasonalMessage.first, seasonalMessage.second)
@@ -120,7 +120,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                 }
             }
             // Friday reminder is calculated locally; no server date is needed.
-            if (today.dayOfWeek.value == 5 && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_friday", "") != today.toString()) {
+            if (today.dayOfWeek.value == 5 && applicationContext.getSharedPreferences(PREFS, 0).getBoolean("friday_reminder_enabled", true) && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_friday", "") != today.toString()) {
                 val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
                 notify(applicationContext, 7100,
                     if (ar) "الجمعة" else "Friday",
