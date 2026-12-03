@@ -31,10 +31,7 @@ internal fun scheduleLaZineReminders(context: Context) {
     WorkManager.getInstance(context).enqueueUniquePeriodicWork(
         "lazine_seasonal_feed", ExistingPeriodicWorkPolicy.KEEP, seasonal
     )
-    val adhkar = PeriodicWorkRequestBuilder<AdhkarReminderWorker>(4, TimeUnit.HOURS).build()
-    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-        "lazine_adhkar_reminder", ExistingPeriodicWorkPolicy.KEEP, adhkar
-    )
+    WorkManager.getInstance(context).cancelUniqueWork("lazine_adhkar_reminder")
 }
 
 private fun createReminderChannel(context: Context) {
@@ -82,14 +79,20 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
             val hijriToday = HijrahDate.from(today)
             val hijriMonth = hijriToday.get(java.time.temporal.ChronoField.MONTH_OF_YEAR)
             val hijriDay = hijriToday.get(java.time.temporal.ChronoField.DAY_OF_MONTH)
-            if ((hijriMonth == 8 && hijriDay == 24) || (hijriMonth == 9 && hijriDay == 1)) {
-                val key = "sent_ramadan_" + today
-                if (applicationContext.getSharedPreferences(PREFS, 0).getBoolean(key, false).not()) {
-                    val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
+            if (hijriMonth != 9 && today.dayOfWeek.value == 1) {
+                val weekStart = today.with(java.time.DayOfWeek.MONDAY).toString()
+                val key = "sent_ramadan_week_" + weekStart
+                val prefs = applicationContext.getSharedPreferences(PREFS, 0)
+                if (!prefs.getBoolean(key, false)) {
+                    val hijriYear = hijriToday.get(java.time.temporal.ChronoField.YEAR_OF_ERA)
+                    val nextYear = if (hijriMonth < 9) hijriYear else hijriYear + 1
+                    val nextRamadan = LocalDate.from(HijrahDate.of(nextYear, 9, 1))
+                    val daysLeft = ChronoUnit.DAYS.between(today, nextRamadan).coerceAtLeast(0)
+                    val ar = prefs.getString("lang", "ar") == "ar"
                     notify(applicationContext, 7150,
-                        if (ar) if (hijriMonth == 9) "رمضان مبارك" else "رمضان يقترب" else if (hijriMonth == 9) "Ramadan Mubarak" else "Ramadan is approaching",
-                        if (ar) if (hijriMonth == 9) "نسأل الله أن يتقبل منا ومنكم الصيام والقيام." else "باقي نحو أسبوع على رمضان حسب التقويم الهجري المحلي. تابع إعلان رؤية الهلال في بلدك." else if (hijriMonth == 9) "May Allah accept your fasting and prayers." else "About one week remains according to the local Hijri calendar. Check your country's moon-sighting announcement.")
-                    applicationContext.getSharedPreferences(PREFS, 0).edit().putBoolean(key, true).apply()
+                        if (ar) "رمضان يقترب" else "Ramadan countdown",
+                        if (ar) "متبقي حوالي $daysLeft يومًا على بداية رمضان، وفقًا للتقويم الهجري التقديري." else "About $daysLeft days remain until Ramadan, based on the estimated Hijri calendar.")
+                    prefs.edit().putBoolean(key, true).apply()
                 }
             }
             // Hijri occasions are generated locally; the exact civil date can vary by moon sighting.
