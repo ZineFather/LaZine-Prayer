@@ -364,6 +364,7 @@ class MainActivity:ComponentActivity(){
    }
   }
   OutlinedButton(onClick=sourceCode,modifier=Modifier.fillMaxWidth()){Text(if(ar)"Source Code • الكود المصدري على GitHub" else "Source Code • GitHub")}
+  }
  }
 }
 @Composable private fun Developer(lang:String,back:()->Unit){
