@@ -10,8 +10,21 @@ android {
         applicationId = "com.zine.prayer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 26
-        versionName = "4.9.4"
+        versionCode = 27
+        versionName = "4.9.5"
+    }
+    signingConfigs {
+        create("lazineStable") {
+            storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("lazineStable")
+        }
     }
     flavorDimensions += "androidSupport"
     productFlavors {

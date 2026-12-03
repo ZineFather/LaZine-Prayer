@@ -53,6 +53,11 @@ jobs:
           path: ~/.android/debug.keystore
           key: lazine-prayer-signing-v2
 
+      - name: Inspect the persistent signing keystore
+        run: |
+          test -s ~/.android/debug.keystore
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tee /tmp/lazine-signing-key.txt
+
       - name: Refuse to rotate the persistent signing key
         if: steps.stable-signing.outputs.cache-hit != 'true'
         run: |
@@ -96,6 +101,7 @@ jobs:
             "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
             CERT_OUTPUT=$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK")
             printf '%s\n' "$CERT_OUTPUT"
+            grep -Fq "certificate SHA-256 digest: 7b004656ecf6d7a5f8201d255a70ff3726e53dd4fc0dbdecfa22b4b98ef26e59" <<< "$CERT_OUTPUT"
           done
 
           "$BUILD_TOOLS/aapt" dump badging "$MODERN_APK" | tee /tmp/modern-badging.txt
