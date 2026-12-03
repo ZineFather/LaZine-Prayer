@@ -53,11 +53,11 @@ jobs:
           path: ~/.android/debug.keystore
           key: lazine-prayer-debug-signing-v1
 
-      - name: Create stable APK signing key (first build only)
+      - name: Refuse to rotate the APK signing certificate
         if: steps.stable-signing.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=LaZine Prayer,C=EG"
+          echo "::error::Persistent signing key unavailable. Refusing to generate a replacement certificate and break APK updates."
+          exit 1
 
       - name: Build Android 7 and modern APKs
         run: |
@@ -133,11 +133,15 @@ jobs:
             These are separate apps; one cannot update or replace the other.
 
             ## 🇪🇬 التغييرات
+            - شاشة Check Updates داخل التطبيق، مع تنزيل APK المناسب لنسخة Modern أو Legacy.
+            - إصلاح استمرارية توقيع APK: يمنع Workflow إنشاء شهادة جديدة تلقائيًا.
             الإصدار يحتوي على ملفين:
             - **Android 7 Legacy:** للأجهزة التي تعمل بنظام Android 7.0 أو 7.1 (API 24–25).
             - **Modern:** للأجهزة التي تعمل بنظام Android 8.0 أو أحدث (API 26+).
 
             ## 🇬🇧 What's changed
+            - In-app Check Updates screen with the matching Modern or Legacy APK download.
+            - Signing continuity guard: CI refuses to silently generate a new certificate.
             This release includes two APKs:
             - **Android 7 Legacy:** for Android 7.0 and 7.1 devices (API 24–25).
             - **Modern:** for Android 8.0 and newer (API 26+).

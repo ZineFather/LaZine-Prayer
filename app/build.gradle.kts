@@ -10,8 +10,8 @@ android {
         applicationId = "com.zine.prayer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 22
-        versionName = "4.9.0"
+        versionCode = 23
+        versionName = "4.9.1"
     }
     flavorDimensions += "androidSupport"
     productFlavors {
