@@ -93,6 +93,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                 }
             }
             // Hijri occasions are generated locally; the exact civil date can vary by moon sighting.
+            val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
             val seasonalKey = "$hijriMonth-$hijriDay"
             val seasonalMessage = when (seasonalKey) {
                 "1-1" -> if (ar) "بداية العام الهجري" to "عام هجري جديد، نسأل الله أن يجعله عام خير وطاعة." else "Islamic New Year" to "May the new Hijri year be filled with goodness and worship."
