@@ -139,7 +139,7 @@ class MainActivity:ComponentActivity(){
     root.put(name,values)
    }
    ctx.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use{it.write(root.toString(2))} ?: error("Cannot open backup destination")
-   android.widget.Toast.makeText(ctx,if(lang=="ar")"تم حفظ النسخة الاحتياطية" else "Backup saved",android.widget.Toast.LENGTH_LONG).show()
+   android.widget.Toast.makeText(ctx,"Backup saved",android.widget.Toast.LENGTH_LONG).show()
   }.onFailure{android.widget.Toast.makeText(ctx,it.message?: "Backup failed",android.widget.Toast.LENGTH_LONG).show()}
  }
  val backupImport=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
@@ -152,7 +152,7 @@ class MainActivity:ComponentActivity(){
     values.keys().forEach{k->val v=values.get(k);when(v){is String->editor.putString(k,v);is Boolean->editor.putBoolean(k,v);is Int->editor.putInt(k,v);is Long->editor.putLong(k,v);is Double->editor.putFloat(k,v.toFloat());is JSONArray->editor.putStringSet(k,(0 until v.length()).map{v.getString(it)}.toSet())}}
     editor.apply()
    }
-   android.widget.Toast.makeText(ctx,if(lang=="ar")"تمت الاستعادة. أعد فتح التطبيق لتحديث الإعدادات." else "Backup restored. Reopen the app to refresh settings.",android.widget.Toast.LENGTH_LONG).show()
+   android.widget.Toast.makeText(ctx,"Backup restored. Reopen the app to refresh settings.",android.widget.Toast.LENGTH_LONG).show()
   }.onFailure{android.widget.Toast.makeText(ctx,it.message?: "Restore failed",android.widget.Toast.LENGTH_LONG).show()}
  }
  var page by remember{mutableStateOf(0)}; var customAdhanUri by remember{mutableStateOf(pref.getString("custom_adhan_uri",null))}; var adhanVoice by remember{mutableStateOf(pref.getString("adhan_voice","adam")?:"adam")}; val audioPicker=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){runCatching{ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)};customAdhanUri=uri.toString();pref.edit().putString("custom_adhan_uri",customAdhanUri).apply()}}; var lang by remember{mutableStateOf(pref.getString("lang","ar")?:"ar")}
