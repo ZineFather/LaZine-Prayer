@@ -11,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,12 +61,15 @@ internal fun QiblaScreen(lang: String, latitude: Double, longitude: Double) {
         Text(if (ar) "اتجاه القبلة" else "Qibla direction", fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().weight(1f)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(24.dp)) {
-                Text(if (delta.isFinite()) "↑" else "🧭", fontSize = 76.sp, color = MaterialTheme.colorScheme.primary)
+                Text(if (delta.isFinite()) "↑" else "🧭", modifier = Modifier.rotate(if(delta.isFinite()) delta else 0f), fontSize = 76.sp, color = MaterialTheme.colorScheme.primary)
                 Text("${bearing.roundToInt()}°", fontSize = 36.sp, fontWeight = FontWeight.Bold)
                 Text(if (!sensorAvailable) { if (ar) "البوصلة غير متاحة على هذا الجهاز" else "Compass sensor unavailable" }
                     else if (!heading.isFinite()) { if (ar) "حرّك الهاتف لتحديد الاتجاه" else "Move your phone to detect heading" }
                     else if (ar) "لف الهاتف حتى يتجه السهم نحو القبلة" else "Turn your phone toward the Qibla", fontSize = 14.sp)
-                if (heading.isFinite()) Text(if (ar) "اتجاه الهاتف: ${heading.roundToInt()}°" else "Phone heading: ${heading.roundToInt()}°", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (heading.isFinite()) {
+                    Text(if (ar) "اتجاه الهاتف: ${heading.roundToInt()}°" else "Phone heading: ${heading.roundToInt()}°", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (ar) "اتجاه السهم بالنسبة للهاتف: ${delta.roundToInt()}°" else "Arrow offset: ${delta.roundToInt()}°", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                }
             }
         }
         Text(if (ar) "الحساب محلي باستخدام إحداثيات المدينة المختارة. قد تحتاج البوصلة إلى المعايرة." else "Calculated offline from your selected city. Compass calibration may be needed.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
