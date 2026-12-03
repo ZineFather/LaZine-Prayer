@@ -1,0 +1,116 @@
+package com.zine.prayer
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoUnit
+import java.util.concurrent.TimeUnit
+import org.json.JSONArray
+
+private const val SEASONAL_URL = "https://raw.githubusercontent.com/ZineFather/LaZine-Prayer/main/updates/seasonal.json"
+private const val CHANNEL = "lazine_reminders"
+private const val PREFS = "lenzin_prayer_settings"
+
+internal fun scheduleLaZineReminders(context: Context) {
+    createReminderChannel(context)
+    val network = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+    val seasonal = PeriodicWorkRequestBuilder<SeasonalReminderWorker>(12, TimeUnit.HOURS)
+        .setConstraints(network).build()
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        "lazine_seasonal_feed", ExistingPeriodicWorkPolicy.KEEP, seasonal
+    )
+    val adhkar = PeriodicWorkRequestBuilder<AdhkarReminderWorker>(4, TimeUnit.HOURS).build()
+    WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        "lazine_adhkar_reminder", ExistingPeriodicWorkPolicy.KEEP, adhkar
+    )
+}
+
+private fun createReminderChannel(context: Context) {
+    if (Build.VERSION.SDK_INT >= 26) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(
+            CHANNEL, "LaZine reminders", NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = "Dhikr, Friday and seasonal Islamic reminders" })
+    }
+}
+
+private fun notify(context: Context, id: Int, title: String, body: String) {
+    if (Build.VERSION.SDK_INT >= 33 &&
+        context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+    ) return
+    val notification = NotificationCompat.Builder(context, CHANNEL)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setAutoCancel(true).build()
+    context.getSystemService(NotificationManager::class.java).notify(id, notification)
+}
+
+class SeasonalReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        return try {
+            val connection = (URL(SEASONAL_URL).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000; readTimeout = 8000; requestMethod = "GET"
+            }
+            val payload = connection.inputStream.bufferedReader().use { it.readText() }
+            connection.disconnect()
+            val events = JSONArray(payload)
+            val today = LocalDate.now()
+            for (i in 0 until events.length()) {
+                val event = events.getJSONObject(i)
+                if (event.optString("date") == today.toString()) {
+                    val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
+                    notify(applicationContext, 7000 + i,
+                        event.optString(if (ar) "title_ar" else "title_en"),
+                        event.optString(if (ar) "body_ar" else "body_en"))
+                }
+            }
+            // Friday reminder is calculated locally; no server date is needed.
+            if (today.dayOfWeek.value == 5) {
+                val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
+                notify(applicationContext, 7100,
+                    if (ar) "الجمعة" else "Friday",
+                    if (ar) "لا تنسَ صلاة الجمعة، وأكثر من الصلاة على النبي ﷺ وقراءة سورة الكهف." else "Remember Jumu'ah prayer, send blessings upon the Prophet, and read Surah Al-Kahf.")
+            }
+            applicationContext.sendBroadcast(android.content.Intent(applicationContext, PrayerWidgetProvider::class.java)
+                .setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE))
+            Result.success()
+        } catch (_: Exception) { Result.retry() }
+    }
+}
+
+class AdhkarReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val prefs = applicationContext.getSharedPreferences(PREFS, 0)
+        if (prefs.getBoolean("adhkar_enabled", true)) {
+            val ar = prefs.getString("lang", "ar") == "ar"
+            val phrases = if (ar) listOf(
+                "سبحان الله وبحمده، سبحان الله العظيم.",
+                "أستغفر الله وأتوب إليه.",
+                "اللهم صل وسلم على نبينا محمد ﷺ.",
+                "لا إله إلا الله وحده لا شريك له."
+            ) else listOf(
+                "Glory be to Allah and praise Him; glory be to Allah, the Magnificent.",
+                "I seek Allah's forgiveness and repent to Him.",
+                "Send blessings and peace upon Prophet Muhammad ﷺ.",
+                "There is no deity except Allah, alone, without partner."
+            )
+            val index = ((System.currentTimeMillis() / TimeUnit.HOURS.toMillis(4)) % phrases.size).toInt()
+            notify(applicationContext, 7200, if (ar) "ذكر الله" else "Remember Allah", phrases[index])
+        }
+        return Result.success()
+    }
+}
