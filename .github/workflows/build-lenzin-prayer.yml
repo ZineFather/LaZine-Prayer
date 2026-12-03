@@ -138,21 +138,19 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.1.7
-            - تنزيل التحديث أصبح يتبعه إشعار «التحديث جاهز للتثبيت»؛ الضغط عليه يفتح مُثبّت أندرويد مباشرة، مع تأكيد التثبيت المعتاد من النظام.
-            - يطلب التطبيق إذن تثبيت التطبيقات من هذا المصدر عند الحاجة، ثم يكمل فتح ملف APK الذي تم تنزيله.
-            - إعادة تصميم Widgets الأربعة بخلفية متدرجة كحلية، حدود هادئة، وتباعد وقراءة أوضح.
-            - توسيع تذكيرات الأذكار إلى أربع مرات يوميًا: 07:00 و11:00 و15:00 و19:00، مع محتوى منفصل لأذكار منتصف اليوم.
-            - إضافة مفاتيح مستقلة لتذكير الجمعة والمناسبات الهجرية والموسمية.
-            - الحفاظ على مواقيت الصلاة، أذان الصلاة، تذكيرات رمضان، النسخ الاحتياطي، ومركز التحديثات.
+            ## 🇪🇬 الجديد في 5.1.8
+            - استعادة صفحة إعدادات كاملة قابلة للتمرير بدل تقسيم الإعدادات إلى تبويبات تخفي أجزاء كبيرة من الخيارات.
+            - إظهار إعدادات المدينة وطرق الحساب وتعديلات المواقيت وأصوات المؤذن والملفات الصوتية المخصصة وأوضاع إشعارات كل صلاة في نفس الصفحة.
+            - إبقاء أزرار فحص التحديثات وإدارة الأذونات والنسخ الاحتياطي والاستعادة والكود المصدري متاحة بوضوح أسفل الإعدادات.
+            - الحفاظ على تذكيرات الأذكار والجمعة والمناسبات ورمضان، مع استمرار تدفق تثبيت التحديث بعد اكتمال التحميل.
+            - الحفاظ على واجهات Widgets المحسنة دون تغيير معرفات الويدجت.
 
-            ## 🇬🇧 What's new in 5.1.7
-            - Completed APK downloads now show an Install update notification; tapping it opens Android's package installer, which still requires the normal system confirmation.
-            - Requests the per-source install permission when Android requires it, then resumes the installer flow.
-            - Redesigned all four home-screen widgets with a navy gradient surface, subtle borders, and clearer spacing.
-            - Expanded adhkar reminders to 07:00, 11:00, 15:00, and 19:00, with a separate midday dhikr set.
-            - Added independent switches for Friday and Hijri/seasonal reminders.
-            - Preserved prayer times, Adhan, Ramadan reminders, local backup, and the update center.
+            ## 🇬🇧 What's new in 5.1.8
+            - Restored one complete scrollable settings page instead of category tabs that hid large groups of options.
+            - City, calculation methods, prayer-time offsets, Adhan voices, custom audio, and per-prayer notification modes are visible in the same settings flow.
+            - Update checking, permissions, local backup/restore, and source-code actions remain accessible at the bottom of settings.
+            - Preserved adhkar, Friday, seasonal and Ramadan reminders, plus the guided post-download installer flow.
+            - Kept the refreshed widget layouts and existing widget identifiers.
 
             ## 🇪🇬 السابق في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
