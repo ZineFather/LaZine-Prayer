@@ -94,7 +94,7 @@ private val enNames=mapOf("fajr" to "Fajr","sunrise" to "Sunrise","dhuhr" to "Dh
 class MainActivity:ComponentActivity(){
  private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
  override fun onResume(){super.onResume();runCatching{reschedulePrayerAlarms(this)}}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this); scheduleDailyAdhkarAlarms(this)
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this)
   if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent {
    val prefs=getSharedPreferences(PREF,0)
@@ -295,29 +295,15 @@ class MainActivity:ComponentActivity(){
  val ar=lang=="ar"
  val reminderPrefs=remember{ctx.getSharedPreferences("lenzin_prayer_settings",0)}
  var adhkarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("adhkar_enabled",true))}
- var section by remember{mutableStateOf("general")}
  var suhoorEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_suhoor_enabled",false))}
  var iftarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_iftar_enabled",false))}
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+  var section by remember{mutableStateOf("general")}
   Text(if(ar)"التفضيلات" else "Preferences",fontSize=26.sp,fontWeight=FontWeight.Bold)
-  Text(if(ar)"كل قسم لوحده عشان الشاشة تفضل بسيطة." else "Settings are grouped to keep the screen focused.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)){
    listOf("general" to (if(ar)"عام" else "General"),"audio" to (if(ar)"الصوت" else "Audio"),"reminders" to (if(ar)"التذكيرات" else "Reminders"),"app" to (if(ar)"التطبيق" else "App")).forEach{(id,label)->FilterChip(selected=section==id,onClick={section=id},label={Text(label)})}
   }
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-   Text(if(ar)"المظهر" else "Appearance",fontWeight=FontWeight.SemiBold)
-   Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("system" to (if(ar)"تلقائي" else "System"),"light" to (if(ar)"فاتح" else "Light"),"dark" to (if(ar)"داكن" else "Dark")).forEach{(id,label)->FilterChip(selected=appearance==id,onClick={setAppearance(id)},label={Text(label)})}}
-   Text(if(ar)"اللغة" else "Language",fontWeight=FontWeight.SemiBold)
-   Row{FilterChip(lang=="ar",{setLang("ar")},{Text("العربية")});Spacer(Modifier.width(8.dp));FilterChip(lang=="en",{setLang("en")},{Text("English")})}
-  }}
-  Card(colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(22.dp)){Column(Modifier.padding(14.dp)){Text(if(ar)"المدينة" else "City");cityList.forEach{c->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(city==c.id,{setCity(c.id)});Text(if(ar)c.ar else c.en)}}}}
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder)){Column(Modifier.padding(14.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method");listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "University of Islamic Sciences, Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura, Makkah").forEach{(id,label)->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(method==id,{setMethod(id)});Text(label)}}}}
-  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.padding(14.dp)){Text(if(ar)"حساب العصر" else "Asr method");Row(verticalAlignment=Alignment.CenterVertically){RadioButton(!hanafi,{setHanafi(false)});Text(if(ar)"قياسي" else "Standard")};Row(verticalAlignment=Alignment.CenterVertically){RadioButton(hanafi,{setHanafi(true)});Text(if(ar)"حنفي" else "Hanafi")}}}
-  Text(if(ar)"تعديل المواقيت بالدقائق" else "Minute adjustments",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
-  keys.forEach{k->Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(if(ar)arNames[k]!! else enNames[k]!!);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)-1)))}){Text("−")};Text((offs[k]?:0).toString(),color=MaterialTheme.colorScheme.primary);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)+1)))}){Text("+")}}}}
   if(section=="general"){
-لصوت" else "Audio"),"reminders" to (if(ar)"التذكيرات" else "Reminders"),"app" to (if(ar)"التطبيق" else "App")).forEach{(id,label)->FilterChip(selected=section==id,onClick={section=id},label={Text(label)})}
-  }
   Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
    Text(if(ar)"المظهر" else "Appearance",fontWeight=FontWeight.SemiBold)
    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("system" to (if(ar)"تلقائي" else "System"),"light" to (if(ar)"فاتح" else "Light"),"dark" to (if(ar)"داكن" else "Dark")).forEach{(id,label)->FilterChip(selected=appearance==id,onClick={setAppearance(id)},label={Text(label)})}}
