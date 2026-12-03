@@ -139,18 +139,26 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 التغييرات
-            - شاشة Check Updates داخل التطبيق، مع تنزيل APK المناسب لنسخة Modern أو Legacy.
-            - 4 أنواع Widgets: جدول المواقيت الكامل، مختصر، الصلاة القادمة، وعداد رمضان.
-            - إصلاح استمرارية توقيع APK: يمنع Workflow إنشاء شهادة جديدة تلقائيًا.
+            ## 🇪🇬 الجديد في 5.0.0
+            - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
+            - مفاتيح مستقلة لتشغيل أو إيقاف تذكيرات الأذكار والسحور والإفطار.
+            - Widget رمضان يعرض يوم رمضان والتاريخ الهجري وموعد الإمساك والإفطار.
+            - Widget الصلاة القادمة يعرض الوقت المتبقي للصلاة.
+            - مناسبات هجرية موسمية تعمل محليًا دون إنترنت، مع استمرار دعم موجز المناسبات الذي يمكن تحديثه من GitHub.
+            - تحديث Widgets كل 30 دقيقة كحد أدنى للنظام.
+            - الحفاظ على شهادة توقيع ثابتة والتحقق منها قبل نشر APK.
             الإصدار يحتوي على ملفين:
             - **Android 7 Legacy:** للأجهزة التي تعمل بنظام Android 7.0 أو 7.1 (API 24–25).
             - **Modern:** للأجهزة التي تعمل بنظام Android 8.0 أو أحدث (API 26+).
 
-            ## 🇬🇧 What's changed
-            - In-app Check Updates screen with the matching Modern or Legacy APK download.
-            - Four home-screen widgets: full prayer schedule, compact, next prayer, and Ramadan countdown.
-            - Signing continuity guard: CI refuses to silently generate a new certificate.
+            ## 🇬🇧 What's new in 5.0.0
+            - Local Ramadan alerts: Suhoor/Imsak reminder about 30 minutes before Fajr and Iftar alert at Maghrib, using the selected city and prayer calculation settings.
+            - Separate switches for Adhkar, Suhoor, and Iftar reminders.
+            - Ramadan widget now shows the Ramadan day, Hijri date, Suhoor cutoff, and Iftar time.
+            - Next-prayer widget includes a remaining-time countdown.
+            - Offline Hijri seasonal occasions, while retaining the editable GitHub seasonal feed.
+            - Widgets refresh every 30 minutes (Android's minimum periodic widget interval).
+            - Stable APK signing certificate is verified before release.
             This release includes two APKs:
             - **Android 7 Legacy:** for Android 7.0 and 7.1 devices (API 24–25).
             - **Modern:** for Android 8.0 and newer (API 26+).
