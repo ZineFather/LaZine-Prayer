@@ -94,7 +94,7 @@ private val enNames=mapOf("fajr" to "Fajr","sunrise" to "Sunrise","dhuhr" to "Dh
 class MainActivity:ComponentActivity(){
  private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
  override fun onResume(){super.onResume();runCatching{reschedulePrayerAlarms(this)}}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this)
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this); scheduleDailyAdhkarAlarms(this)
   if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent {
    val prefs=getSharedPreferences(PREF,0)
@@ -297,6 +297,7 @@ class MainActivity:ComponentActivity(){
  var adhkarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("adhkar_enabled",true))}
  var suhoorEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_suhoor_enabled",false))}
  var iftarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_iftar_enabled",false))}
+ val ramadanActive=runCatching{HijrahDate.from(LocalDate.now()).get(java.time.temporal.ChronoField.MONTH_OF_YEAR)==9}.getOrDefault(false)
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
   var section by remember{mutableStateOf("general")}
   Text(if(ar)"التفضيلات" else "Preferences",fontSize=26.sp,fontWeight=FontWeight.Bold)
@@ -325,20 +326,20 @@ class MainActivity:ComponentActivity(){
    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
     Text(if(ar)"التذكيرات اليومية والموسمية" else "Daily & seasonal reminders",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-     Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"ذكر متجدد كل 4 ساعات تقريبًا" else "Rotating dhikr about every 4 hours",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-     Switch(checked=adhkarEnabled,onCheckedChange={adhkarEnabled=it;reminderPrefs.edit().putBoolean("adhkar_enabled",it).apply()})
+     Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"٧ صباحًا • ١٢ ظهرًا • ٨ مساءً" else "7:00 AM • 12:00 PM • 8:00 PM",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+     Switch(checked=adhkarEnabled,onCheckedChange={adhkarEnabled=it;reminderPrefs.edit().putBoolean("adhkar_enabled",it).apply();scheduleDailyAdhkarAlarms(ctx)})
     }
     HorizontalDivider(color=GlassBorder)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تنبيه الإمساك والسحور" else "Suhoor / Fajr reminder");Text(if(ar)"قبل الفجر بحوالي 30 دقيقة خلال رمضان" else "About 30 minutes before Fajr in Ramadan",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-     Switch(checked=suhoorEnabled,onCheckedChange={suhoorEnabled=it;reminderPrefs.edit().putBoolean("ramadan_suhoor_enabled",it).apply()})
+     Switch(checked=suhoorEnabled&&ramadanActive,enabled=ramadanActive,onCheckedChange={suhoorEnabled=it;reminderPrefs.edit().putBoolean("ramadan_suhoor_enabled",it).apply()})
     }
     HorizontalDivider(color=GlassBorder)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تنبيه الإفطار" else "Iftar reminder");Text(if(ar)"عند موعد المغرب حسب المدينة المختارة" else "At Maghrib for the selected city",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-     Switch(checked=iftarEnabled,onCheckedChange={iftarEnabled=it;reminderPrefs.edit().putBoolean("ramadan_iftar_enabled",it).apply()})
+     Switch(checked=iftarEnabled&&ramadanActive,enabled=ramadanActive,onCheckedChange={iftarEnabled=it;reminderPrefs.edit().putBoolean("ramadan_iftar_enabled",it).apply()})
     }
-    Text(if(ar)"قد تختلف بداية ونهاية رمضان حسب رؤية الهلال المحلية. مواعيد الإمساك والإفطار محسوبة من مواقيت الصلاة وإعداداتك." else "Ramadan dates may vary by local moon sighting. Suhoor and Iftar alerts use your selected prayer-time settings.",fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    if(!ramadanActive) Text(if(ar)"تنبيهات رمضان متوقفة حاليًا، وستُتاح عند دخول شهر رمضان. يوجد تذكير أسبوعي بعدد الأيام المتبقية." else "Ramadan alerts stay disabled until Ramadan begins. A weekly countdown reminder remains active.",fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
   }
