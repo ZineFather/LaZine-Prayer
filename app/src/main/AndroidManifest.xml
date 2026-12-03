@@ -10,10 +10,10 @@
   <receiver android:name=".PrayerAlarmReceiver" android:exported="false"/>
   <service android:name=".AdhanPlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
   <activity android:name=".UpdateActivity" android:exported="false"/>
-  <receiver android:name=".PrayerWidgetProvider" android:exported="true">
-   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
-   <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info"/>
-  </receiver>
+  <receiver android:name=".PrayerWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info"/></receiver>
+  <receiver android:name=".CompactPrayerWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/compact_widget_info"/></receiver>
+  <receiver android:name=".NextPrayerWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/next_widget_info"/></receiver>
+  <receiver android:name=".RamadanWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/ramadan_widget_info"/></receiver>
   <receiver android:name=".BootReceiver" android:enabled="true" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/></intent-filter></receiver>
  </application>
 </manifest>

@@ -100,9 +100,7 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                     if (ar) "لا تنسَ صلاة الجمعة، وأكثر من الصلاة على النبي ﷺ وقراءة سورة الكهف." else "Remember Jumu'ah prayer, send blessings upon the Prophet, and read Surah Al-Kahf.")
                 applicationContext.getSharedPreferences(PREFS, 0).edit().putString("sent_friday", today.toString()).apply()
             }
-            val widgetManager = android.appwidget.AppWidgetManager.getInstance(applicationContext)
-            val widgetIds = widgetManager.getAppWidgetIds(android.content.ComponentName(applicationContext, PrayerWidgetProvider::class.java))
-            if (widgetIds.isNotEmpty()) PrayerWidgetProvider().onUpdate(applicationContext, widgetManager, widgetIds)
+            refreshAllPrayerWidgets(applicationContext)
             Result.success()
         } catch (_: Exception) { Result.retry() }
     }
