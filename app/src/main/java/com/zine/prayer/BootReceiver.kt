@@ -53,6 +53,7 @@ internal fun reschedulePrayerAlarms(context:Context){
   scheduleAlarms(context,times,date,modes,city.zone)
  }
  scheduleRamadanReminders(context,city,zone,hanafi,offsets,method,today)
+ scheduleDailyAdhkarAlarms(context)
  val refreshAt=today.plusDays(1).atStartOfDay(zone).plusMinutes(2).toInstant().toEpochMilli()
  val intent=Intent(context,BootReceiver::class.java).setAction("com.zine.prayer.REFRESH")
  val pi=PendingIntent.getBroadcast(context,9012,intent,PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
