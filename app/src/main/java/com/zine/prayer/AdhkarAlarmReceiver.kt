@@ -16,8 +16,9 @@ import java.time.ZoneId
 
 private val adhkarTimes = listOf(
     Triple("morning", 7, "أذكار الصباح"),
-    Triple("midday", 12, "أذكار اليوم"),
-    Triple("evening", 20, "أذكار المساء")
+    Triple("midday", 11, "ذكر الله"),
+    Triple("afternoon", 15, "ذكر الله"),
+    Triple("evening", 19, "أذكار المساء")
 )
 
 internal fun scheduleDailyAdhkarAlarms(context: Context) {
@@ -62,7 +63,7 @@ class AdhkarAlarmReceiver : BroadcastReceiver() {
         val ar = prefs.getString("lang", "ar") == "ar"
         val title = when (period) {
             "evening" -> if (ar) "أذكار المساء" else "Evening adhkar"
-            "midday" -> if (ar) "وقت الذكر" else "Time for dhikr"
+            "midday", "afternoon" -> if (ar) "وقت الذكر" else "Time for dhikr"
             else -> if (ar) "أذكار الصباح" else "Morning adhkar"
         }
         val body = if (ar) "اضغط لفتح الأذكار وقراءتها." else "Tap to open and read your adhkar."
@@ -71,7 +72,7 @@ class AdhkarAlarmReceiver : BroadcastReceiver() {
             .putExtra("adhkar_period", period)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val content = PendingIntent.getActivity(
-            context, 7800 + when (period) { "midday" -> 1; "evening" -> 2; else -> 0 }, open,
+            context, 7800 + when (period) { "midday" -> 1; "afternoon" -> 2; "evening" -> 3; else -> 0 }, open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val manager = context.getSystemService(NotificationManager::class.java)
