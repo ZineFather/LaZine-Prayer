@@ -49,6 +49,8 @@ import java.time.*
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import org.json.JSONObject
+import org.json.JSONArray
 import kotlinx.coroutines.delay
 private val Black=Color(0xFF050609)
 private val Panel=Color(0xCC111A28)
@@ -95,27 +97,64 @@ class MainActivity:ComponentActivity(){
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this)
   if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent {
-   val scheme=darkColorScheme(
+   val prefs=getSharedPreferences(PREF,0)
+   var appearance by remember { mutableStateOf(prefs.getString("appearance","system") ?: "system") }
+   val systemDark=androidx.compose.foundation.isSystemInDarkTheme()
+   val dark=when(appearance){"dark"->true;"light"->false;else->systemDark}
+   val scheme=if(dark) darkColorScheme(
     primary=Blue,onPrimary=Color(0xFF07111D),background=Black,onBackground=Color(0xFFF2F6FC),
     surface=Glass,onSurface=Color(0xFFF2F6FC),surfaceVariant=Color(0xD91B293A),
     onSurfaceVariant=Muted,outline=Color(0x557FA9D4),outlineVariant=GlassBorder,
     secondary=Color(0xFFB5D9FF),onSecondary=Color(0xFF081421)
+   ) else lightColorScheme(
+    primary=Color(0xFF155A96),onPrimary=Color.White,background=Color(0xFFF5F8FC),
+    onBackground=Color(0xFF17212B),surface=Color.White,onSurface=Color(0xFF17212B),
+    surfaceVariant=Color(0xFFE6EEF7),onSurfaceVariant=Color(0xFF526477),
+    outline=Color(0xFF9AABBC),secondary=Color(0xFF386F9F),onSecondary=Color.White
    )
    MaterialTheme(colorScheme=scheme){
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF070B12),Color(0xFF050609),Color(0xFF091321))))) {
-     Box(Modifier.size(360.dp).align(Alignment.TopEnd).offset(x=110.dp,y=(-100).dp).background(Brush.radialGradient(listOf(Color(0x243B8DCE),Color.Transparent))))
-     Box(Modifier.size(300.dp).align(Alignment.BottomStart).offset(x=(-120).dp,y=80.dp).background(Brush.radialGradient(listOf(Color(0x182C5D9B),Color.Transparent))))
+    val backdrop=if(dark) Brush.linearGradient(listOf(Color(0xFF070B12),Color(0xFF050609),Color(0xFF091321))) else Brush.linearGradient(listOf(Color(0xFFF7FAFF),Color(0xFFEAF1F8),Color(0xFFF8FAFD)))
+    Box(Modifier.fillMaxSize().background(backdrop)) {
+     if(dark){
+      Box(Modifier.size(360.dp).align(Alignment.TopEnd).offset(x=110.dp,y=(-100).dp).background(Brush.radialGradient(listOf(Color(0x243B8DCE),Color.Transparent))))
+      Box(Modifier.size(300.dp).align(Alignment.BottomStart).offset(x=(-120).dp,y=80.dp).background(Brush.radialGradient(listOf(Color(0x182C5D9B),Color.Transparent))))
+     }
      Surface(color=Color.Transparent,contentColor=scheme.onBackground,modifier=Modifier.fillMaxSize()){
-      App { url->runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) } }
+      App(open={url->runCatching{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }},appearance=appearance,onAppearanceChange={appearance=it;prefs.edit().putString("appearance",it).apply()})
      }
     }
    }
   }
  }
 }
-@Composable private fun App(open:(String)->Unit){
+@Composable private fun App(open:(String)->Unit,appearance:String,onAppearanceChange:(String)->Unit){
  val ctx=androidx.compose.ui.platform.LocalContext.current; val pref=remember{ctx.getSharedPreferences(PREF,0)}
  var showExactAlarmDialog by remember { mutableStateOf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) }
+ val backupExport=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")){uri->
+  if(uri!=null) runCatching{
+   val root=JSONObject().put("format","lazine-prayer-backup").put("version",1)
+   listOf(PREF,"lazine_prayer_tracking").forEach{name->
+    val values=JSONObject()
+    ctx.getSharedPreferences(name,0).all.forEach{(k,v)->when(v){is String->values.put(k,v);is Boolean->values.put(k,v);is Int->values.put(k,v);is Long->values.put(k,v);is Float->values.put(k,v);is Set<*>->values.put(k,JSONArray(v.toList()))}}
+    root.put(name,values)
+   }
+   ctx.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use{it.write(root.toString(2))} ?: error("Cannot open backup destination")
+   android.widget.Toast.makeText(ctx,if(lang=="ar")"تم حفظ النسخة الاحتياطية" else "Backup saved",android.widget.Toast.LENGTH_LONG).show()
+  }.onFailure{android.widget.Toast.makeText(ctx,it.message?: "Backup failed",android.widget.Toast.LENGTH_LONG).show()}
+ }
+ val backupImport=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+  if(uri!=null) runCatching{
+   val raw=ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use{it.readText()} ?: error("Cannot read backup")
+   val root=JSONObject(raw);require(root.optString("format")=="lazine-prayer-backup" && root.optInt("version")==1){"Invalid LaZine backup"}
+   listOf(PREF,"lazine_prayer_tracking").forEach{name->
+    val values=root.optJSONObject(name) ?: return@forEach
+    val editor=ctx.getSharedPreferences(name,0).edit().clear()
+    values.keys().forEach{k->val v=values.get(k);when(v){is String->editor.putString(k,v);is Boolean->editor.putBoolean(k,v);is Int->editor.putInt(k,v);is Long->editor.putLong(k,v);is Double->editor.putFloat(k,v.toFloat());is JSONArray->editor.putStringSet(k,(0 until v.length()).map{v.getString(it)}.toSet())}}
+    editor.apply()
+   }
+   android.widget.Toast.makeText(ctx,if(lang=="ar")"تمت الاستعادة. أعد فتح التطبيق لتحديث الإعدادات." else "Backup restored. Reopen the app to refresh settings.",android.widget.Toast.LENGTH_LONG).show()
+  }.onFailure{android.widget.Toast.makeText(ctx,it.message?: "Restore failed",android.widget.Toast.LENGTH_LONG).show()}
+ }
  var page by remember{mutableStateOf(0)}; var customAdhanUri by remember{mutableStateOf(pref.getString("custom_adhan_uri",null))}; var adhanVoice by remember{mutableStateOf(pref.getString("adhan_voice","adam")?:"adam")}; val audioPicker=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){runCatching{ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)};customAdhanUri=uri.toString();pref.edit().putString("custom_adhan_uri",customAdhanUri).apply()}}; var lang by remember{mutableStateOf(pref.getString("lang","ar")?:"ar")}
  var cityId by remember{mutableStateOf(pref.getString("city","alex")?:"alex")}; var method by remember{mutableStateOf(pref.getString("method","egypt")?:"egypt")}; var hanafi by remember{mutableStateOf(pref.getBoolean("hanafi",false))}
  var offsets by remember{mutableStateOf(keys.associateWith{pref.getInt("off_"+it,0)})}
@@ -165,7 +204,8 @@ class MainActivity:ComponentActivity(){
    0->Home(lang,city,date,hijri,times,selectedPrayer,countdownName,selectedTarget,nextName,selectPrayer,resetSelectedPrayer)
    1->SettingsScreen(lang,{lang=it},cityId,{cityId=it},method,{method=it},hanafi,{hanafi=it},offsets,{offsets=it},modes,{modes=it},
     {if(Build.VERSION.SDK_INT>=31 && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms())runCatching{ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))};if(Build.VERSION.SDK_INT>=33)runCatching{ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}},
-    {page=2},{runCatching{ctx.startActivity(Intent(ctx,UpdateActivity::class.java))}},{open("https://github.com/ZineFather/LaZine-Prayer")},{audioPicker.launch(arrayOf("audio/*"))},{customAdhanUri=null;pref.edit().remove("custom_adhan_uri").apply()},customAdhanUri,adhanVoice,{adhanVoice=it},{page=0})
+    {page=2},{runCatching{ctx.startActivity(Intent(ctx,UpdateActivity::class.java))}},{open("https://github.com/ZineFather/LaZine-Prayer")},{audioPicker.launch(arrayOf("audio/*"))},{customAdhanUri=null;pref.edit().remove("custom_adhan_uri").apply()},customAdhanUri,adhanVoice,{adhanVoice=it},{page=0},
+    appearance,onAppearanceChange,{backupExport.launch("LaZinePrayer-backup.json")},{backupImport.launch(arrayOf("application/json","text/json","*/*"))})
    2->Developer(lang,{page=1})
    3->QiblaScreen(lang,city.lat,city.lon)
    4->PrayerTrackingScreen(lang)
@@ -237,7 +277,7 @@ class MainActivity:ComponentActivity(){
   }
  }
 }
-@Composable private fun SettingsScreen(lang:String,setLang:(String)->Unit,city:String,setCity:(String)->Unit,method:String,setMethod:(String)->Unit,hanafi:Boolean,setHanafi:(Boolean)->Unit,offs:Map<String,Int>,setOffs:(Map<String,Int>)->Unit,modes:Map<String,String>,setModes:(Map<String,String>)->Unit,permissions:()->Unit,developer:()->Unit,checkUpdates:()->Unit,sourceCode:()->Unit,pickAudio:()->Unit,clearAudio:()->Unit,customAudio:String?,adhanVoice:String,setAdhanVoice:(String)->Unit,developerBack:()->Unit){
+@Composable private fun SettingsScreen(lang:String,setLang:(String)->Unit,city:String,setCity:(String)->Unit,method:String,setMethod:(String)->Unit,hanafi:Boolean,setHanafi:(Boolean)->Unit,offs:Map<String,Int>,setOffs:(Map<String,Int>)->Unit,modes:Map<String,String>,setModes:(Map<String,String>)->Unit,permissions:()->Unit,developer:()->Unit,checkUpdates:()->Unit,sourceCode:()->Unit,pickAudio:()->Unit,clearAudio:()->Unit,customAudio:String?,adhanVoice:String,setAdhanVoice:(String)->Unit,developerBack:()->Unit,appearance:String,setAppearance:(String)->Unit,exportBackup:()->Unit,importBackup:()->Unit){
  val ctx=androidx.compose.ui.platform.LocalContext.current
  val haptic=LocalHapticFeedback.current
  val ar=lang=="ar"
@@ -247,7 +287,12 @@ class MainActivity:ComponentActivity(){
  var iftarEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("ramadan_iftar_enabled",true))}
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(if(ar)"الإعدادات" else "Settings",fontSize=26.sp,fontWeight=FontWeight.Bold);FilledTonalButton(onClick={developerBack()},shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=9.dp)){Text(if(ar)"رجوع  ‹" else "‹  Back",fontWeight=FontWeight.SemiBold)}}
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp)){Text(if(ar)"اللغة" else "Language");Row{FilterChip(lang=="ar",{setLang("ar")},{Text("العربية")});Spacer(Modifier.width(8.dp));FilterChip(lang=="en",{setLang("en")},{Text("English")})}}}
+  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+   Text(if(ar)"المظهر" else "Appearance",fontWeight=FontWeight.SemiBold)
+   Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("system" to (if(ar)"تلقائي" else "System"),"light" to (if(ar)"فاتح" else "Light"),"dark" to (if(ar)"داكن" else "Dark")).forEach{(id,label)->FilterChip(selected=appearance==id,onClick={setAppearance(id)},label={Text(label)})}}
+   Text(if(ar)"اللغة" else "Language",fontWeight=FontWeight.SemiBold)
+   Row{FilterChip(lang=="ar",{setLang("ar")},{Text("العربية")});Spacer(Modifier.width(8.dp));FilterChip(lang=="en",{setLang("en")},{Text("English")})}
+  }}
   Card(colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(22.dp)){Column(Modifier.padding(14.dp)){Text(if(ar)"المدينة" else "City");cityList.forEach{c->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(city==c.id,{setCity(c.id)});Text(if(ar)c.ar else c.en)}}}}
   Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder)){Column(Modifier.padding(14.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method");listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "University of Islamic Sciences, Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura, Makkah").forEach{(id,label)->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(method==id,{setMethod(id)});Text(label)}}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.padding(14.dp)){Text(if(ar)"حساب العصر" else "Asr method");Row(verticalAlignment=Alignment.CenterVertically){RadioButton(!hanafi,{setHanafi(false)});Text(if(ar)"قياسي" else "Standard")};Row(verticalAlignment=Alignment.CenterVertically){RadioButton(hanafi,{setHanafi(true)});Text(if(ar)"حنفي" else "Hanafi")}}}
@@ -282,6 +327,14 @@ class MainActivity:ComponentActivity(){
   OutlinedButton(onClick=developer,modifier=Modifier.fillMaxWidth()){Text(if(ar)"About Developer • عن المطور" else "About Developer")}
 
   Button(onClick=checkUpdates,modifier=Modifier.fillMaxWidth()){Text(if(ar)"فحص التحديثات  ↻" else "Check Updates  ↻")}
+  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth()){
+   Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+    Text(if(ar)"النسخ الاحتياطي والاستعادة" else "Backup & restore",fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+    Text(if(ar)"احفظ إعدادات التطبيق ومتابعة الصلوات في ملف محلي يمكنك نقله بنفسك. لا يتم رفع أي بيانات إلى الإنترنت." else "Save app settings and prayer tracking to a local file you control. Nothing is uploaded.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    Button(onClick=exportBackup,modifier=Modifier.fillMaxWidth()){Text(if(ar)"إنشاء نسخة احتياطية" else "Create backup")}
+    OutlinedButton(onClick=importBackup,modifier=Modifier.fillMaxWidth()){Text(if(ar)"استعادة نسخة احتياطية" else "Restore backup")}
+   }
+  }
   OutlinedButton(onClick=sourceCode,modifier=Modifier.fillMaxWidth()){Text(if(ar)"Source Code • الكود المصدري على GitHub" else "Source Code • GitHub")}
  }
 }
