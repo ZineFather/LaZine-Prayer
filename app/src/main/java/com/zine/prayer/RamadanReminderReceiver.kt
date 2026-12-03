@@ -16,9 +16,9 @@ class RamadanReminderReceiver : BroadcastReceiver() {
         ) return
         val kind = intent.getStringExtra("kind") ?: return
         val prefs = context.getSharedPreferences("lenzin_prayer_settings", 0)
-        val enabled = if (kind == "suhoor") prefs.getBoolean("ramadan_suhoor_enabled", true)
-            else prefs.getBoolean("ramadan_iftar_enabled", true)
-        if (!enabled) return
+        val enabled = if (kind == "suhoor") prefs.getBoolean("ramadan_suhoor_enabled", false)
+            else prefs.getBoolean("ramadan_iftar_enabled", false)
+        if (!enabled || runCatching { java.time.chrono.HijrahDate.from(java.time.LocalDate.now()).get(java.time.temporal.ChronoField.MONTH_OF_YEAR) != 9 }.getOrDefault(true)) return
         val ar = prefs.getString("lang", "ar") == "ar"
         val manager = context.getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
