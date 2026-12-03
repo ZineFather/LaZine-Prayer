@@ -139,16 +139,16 @@ jobs:
             These are separate apps; one cannot update or replace the other.
 
             ## 🇪🇬 الجديد في 5.1.1
-- أوضاع مظهر فاتح وداكن وتلقائي تتبع إعداد النظام.
-- نسخ احتياطي واستعادة محليان لإعدادات التطبيق وسجل متابعة الصلوات عبر ملف JSON يختاره المستخدم.
-- لا توجد مزامنة سحابية أو رفع تلقائي للبيانات.
+            - أوضاع مظهر فاتح وداكن وتلقائي تتبع إعداد النظام.
+            - نسخ احتياطي واستعادة محليان لإعدادات التطبيق وسجل متابعة الصلوات عبر ملف JSON يختاره المستخدم.
+            - لا توجد مزامنة سحابية أو رفع تلقائي للبيانات.
 
-## 🇬🇧 What's new in 5.1.1
-- Light, dark, and system appearance modes.
-- Local backup and restore for app settings and prayer tracking using a user-selected JSON file.
-- No cloud sync or automatic data upload.
+            ## 🇬🇧 What's new in 5.1.1
+            - Light, dark, and system appearance modes.
+            - Local backup and restore for app settings and prayer tracking using a user-selected JSON file.
+            - No cloud sync or automatic data upload.
 
-## 🇪🇬 السابق في 5.0.1
+            ## 🇪🇬 السابق في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
             - مفاتيح مستقلة لتشغيل أو إيقاف تذكيرات الأذكار والسحور والإفطار.
             - Widget رمضان يعرض يوم رمضان والتاريخ الهجري وموعد الإمساك والإفطار.
