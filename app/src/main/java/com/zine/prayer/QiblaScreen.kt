@@ -51,10 +51,8 @@ internal fun QiblaScreen(lang: String, latitude: Double, longitude: Double) {
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
-        if (sensorAvailable) {
-            manager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_UI)
-            manager.registerListener(listener, magnetic, SensorManager.SENSOR_DELAY_UI)
-        }
+        accelerometer?.let { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
+        magnetic?.let { manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI) }
         onDispose { manager.unregisterListener(listener) }
     }
     val delta = if (heading.isFinite()) ((bearing - heading + 540f) % 360f) - 180f else Float.NaN
