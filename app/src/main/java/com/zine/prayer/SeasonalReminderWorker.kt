@@ -71,22 +71,25 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
             val today = LocalDate.now()
             for (i in 0 until events.length()) {
                 val event = events.getJSONObject(i)
-                if (event.optString("date") == today.toString()) {
+                if (event.optString("date") == today.toString() && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_event_"+today, "") != event.optString("title_en")) {
                     val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
                     notify(applicationContext, 7000 + i,
                         event.optString(if (ar) "title_ar" else "title_en"),
                         event.optString(if (ar) "body_ar" else "body_en"))
+                    applicationContext.getSharedPreferences(PREFS, 0).edit().putString("sent_event_"+today, event.optString("title_en")).apply()
                 }
             }
             // Friday reminder is calculated locally; no server date is needed.
-            if (today.dayOfWeek.value == 5) {
+            if (today.dayOfWeek.value == 5 && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_friday", "") != today.toString()) {
                 val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
                 notify(applicationContext, 7100,
                     if (ar) "الجمعة" else "Friday",
                     if (ar) "لا تنسَ صلاة الجمعة، وأكثر من الصلاة على النبي ﷺ وقراءة سورة الكهف." else "Remember Jumu'ah prayer, send blessings upon the Prophet, and read Surah Al-Kahf.")
+                applicationContext.getSharedPreferences(PREFS, 0).edit().putString("sent_friday", today.toString()).apply()
             }
-            applicationContext.sendBroadcast(android.content.Intent(applicationContext, PrayerWidgetProvider::class.java)
-                .setAction(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE))
+            val widgetManager = android.appwidget.AppWidgetManager.getInstance(applicationContext)
+            val widgetIds = widgetManager.getAppWidgetIds(android.content.ComponentName(applicationContext, PrayerWidgetProvider::class.java))
+            if (widgetIds.isNotEmpty()) PrayerWidgetProvider().onUpdate(applicationContext, widgetManager, widgetIds)
             Result.success()
         } catch (_: Exception) { Result.retry() }
     }
