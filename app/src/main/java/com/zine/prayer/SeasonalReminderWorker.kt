@@ -92,6 +92,30 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                     applicationContext.getSharedPreferences(PREFS, 0).edit().putBoolean(key, true).apply()
                 }
             }
+            // Hijri occasions are generated locally; the exact civil date can vary by moon sighting.
+            val seasonalKey = "$hijriMonth-$hijriDay"
+            val seasonalMessage = when (seasonalKey) {
+                "1-1" -> if (ar) "بداية العام الهجري" to "عام هجري جديد، نسأل الله أن يجعله عام خير وطاعة." else "Islamic New Year" to "May the new Hijri year be filled with goodness and worship."
+                "1-10" -> if (ar) "يوم عاشوراء" to "تذكير بصيام عاشوراء لمن أراد، مع مراعاة السنة النبوية." else "Day of Ashura" to "A reminder of the voluntary fast of Ashura."
+                "3-12" -> if (ar) "ذكرى المولد النبوي" to "أكثروا من الصلاة والسلام على النبي ﷺ." else "Mawlid reminder" to "Send blessings and peace upon Prophet Muhammad ﷺ."
+                "7-27" -> if (ar) "تذكير بليلة الإسراء والمعراج" to "تذكير بالسيرة والصلاة، مع العلم باختلاف أهل العلم في تخصيص هذه الليلة." else "Isra and Mi'raj reminder" to "A moment to reflect on the Seerah; scholars differ on special observances for this date."
+                "8-15" -> if (ar) "منتصف شعبان" to "استعد لرمضان بالإكثار من الطاعة والعمل الصالح." else "Mid-Sha'ban" to "Prepare for Ramadan with good deeds and worship."
+                "9-1" -> if (ar) "رمضان مبارك" to "نسأل الله أن يتقبل منا ومنكم الصيام والقيام." else "Ramadan Mubarak" to "May Allah accept your fasting and prayers."
+                "9-17" -> if (ar) "تذكير بغزوة بدر" to "تعرّف على دروس السيرة النبوية في شهر رمضان." else "Battle of Badr remembrance" to "Reflect on lessons from the Prophet's Seerah in Ramadan."
+                "9-21" -> if (ar) "العشر الأواخر من رمضان" to "اجتهد في الدعاء والعبادة وتحري ليلة القدر." else "Last ten nights of Ramadan" to "Make time for prayer, remembrance, and seeking Laylat al-Qadr."
+                "10-1" -> if (ar) "عيد الفطر المبارك" to "تقبل الله طاعتكم، وكل عام وأنتم بخير." else "Eid al-Fitr Mubarak" to "May Allah accept your worship. Eid Mubarak."
+                "12-1" -> if (ar) "العشر الأوائل من ذي الحجة" to "أكثر من الذكر والعمل الصالح في هذه الأيام المباركة." else "First ten days of Dhul-Hijjah" to "Make the most of these blessed days with remembrance and good deeds."
+                "12-9" -> if (ar) "يوم عرفة" to "يوم عظيم، تذكير بالدعاء والصيام لغير الحاج." else "Day of Arafah" to "A reminder for dua and the voluntary fast for those not performing Hajj."
+                "12-10" -> if (ar) "عيد الأضحى المبارك" to "تقبل الله منا ومنكم صالح الأعمال." else "Eid al-Adha Mubarak" to "May Allah accept our good deeds."
+                else -> null
+            }
+            if (seasonalMessage != null) {
+                val key = "sent_hijri_" + today
+                if (applicationContext.getSharedPreferences(PREFS, 0).getString(key, "") != seasonalKey) {
+                    notify(applicationContext, 7400, seasonalMessage.first, seasonalMessage.second)
+                    applicationContext.getSharedPreferences(PREFS, 0).edit().putString(key, seasonalKey).apply()
+                }
+            }
             // Friday reminder is calculated locally; no server date is needed.
             if (today.dayOfWeek.value == 5 && applicationContext.getSharedPreferences(PREFS, 0).getString("sent_friday", "") != today.toString()) {
                 val ar = applicationContext.getSharedPreferences(PREFS, 0).getString("lang", "ar") == "ar"
