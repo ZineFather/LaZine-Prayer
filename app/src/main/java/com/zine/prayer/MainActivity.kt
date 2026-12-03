@@ -94,7 +94,7 @@ private val enNames=mapOf("fajr" to "Fajr","sunrise" to "Sunrise","dhuhr" to "Dh
 class MainActivity:ComponentActivity(){
  private val permission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
  override fun onResume(){super.onResume();runCatching{reschedulePrayerAlarms(this)}}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this); scheduleDailyAdhkarAlarms(this)
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState); createChannel(this); scheduleLaZineReminders(this); scheduleDailyAdhkarAlarms(this); scheduleReleaseChecks(this)
   if(Build.VERSION.SDK_INT>=33 && ContextCompat.checkSelfPermission(this,Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
   setContent {
    val prefs=getSharedPreferences(PREF,0)
@@ -107,13 +107,13 @@ class MainActivity:ComponentActivity(){
     onSurfaceVariant=Muted,outline=Color(0x557FA9D4),outlineVariant=GlassBorder,
     secondary=Color(0xFFB5D9FF),onSecondary=Color(0xFF081421)
    ) else lightColorScheme(
-    primary=Color(0xFF155A96),onPrimary=Color.White,background=Color(0xFFF5F8FC),
-    onBackground=Color(0xFF17212B),surface=Color.White,onSurface=Color(0xFF17212B),
-    surfaceVariant=Color(0xFFE6EEF7),onSurfaceVariant=Color(0xFF526477),
-    outline=Color(0xFF9AABBC),secondary=Color(0xFF386F9F),onSecondary=Color.White
+    primary=Color(0xFF174F7D),onPrimary=Color.White,background=Color(0xFFF3F6FA),
+    onBackground=Color(0xFF152536),surface=Color(0xFFFFFFFF),onSurface=Color(0xFF17283A),
+    surfaceVariant=Color(0xFFEAF0F6),onSurfaceVariant=Color(0xFF43586D),
+    outline=Color(0xFF8298AD),outlineVariant=Color(0xFFD5DFE9),secondary=Color(0xFF315F87),onSecondary=Color.White
    )
    MaterialTheme(colorScheme=scheme){
-    val backdrop=if(dark) Brush.linearGradient(listOf(Color(0xFF070B12),Color(0xFF050609),Color(0xFF091321))) else Brush.linearGradient(listOf(Color(0xFFF7FAFF),Color(0xFFEAF1F8),Color(0xFFF8FAFD)))
+    val backdrop=if(dark) Brush.linearGradient(listOf(Color(0xFF070B12),Color(0xFF050609),Color(0xFF091321))) else Brush.linearGradient(listOf(Color(0xFFFAFCFF),Color(0xFFE9F0F7),Color(0xFFF4F7FB)))
     Box(Modifier.fillMaxSize().background(backdrop)) {
      if(dark){
       Box(Modifier.size(360.dp).align(Alignment.TopEnd).offset(x=110.dp,y=(-100).dp).background(Brush.radialGradient(listOf(Color(0x243B8DCE),Color.Transparent))))
@@ -345,6 +345,13 @@ class MainActivity:ComponentActivity(){
      Switch(checked=iftarEnabled&&ramadanActive,enabled=ramadanActive,onCheckedChange={iftarEnabled=it;reminderPrefs.edit().putBoolean("ramadan_iftar_enabled",it).apply()})
     }
     if(!ramadanActive) Text(if(ar)"تنبيهات رمضان متوقفة حاليًا، وستُتاح عند دخول شهر رمضان. يوجد تذكير أسبوعي بعدد الأيام المتبقية." else "Ramadan alerts stay disabled until Ramadan begins. A weekly countdown reminder remains active.",fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+   }
+  }
+  var muteAllAdhan by remember { mutableStateOf(pref.getBoolean("mute_adhan_all", false)) }
+  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){
+   Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+    Column(Modifier.weight(1f)){Text(if(ar)"كتم صوت الأذان لكل الصلوات" else "Mute Adhan for all prayers",fontWeight=FontWeight.SemiBold);Text(if(ar)"يوقف تشغيل صوت الأذان مع الاحتفاظ بإشعارات الصلاة" else "Stops Adhan playback while keeping prayer notifications",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
+    Switch(checked=muteAllAdhan,onCheckedChange={muteAllAdhan=it;pref.edit().putBoolean("mute_adhan_all",it).apply()})
    }
   }
   Text(if(ar)"تنبيه كل صلاة" else "Prayer notifications",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
