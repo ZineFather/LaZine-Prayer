@@ -261,8 +261,9 @@ class UpdateActivity : Activity() {
                 .setAllowedOverMetered(true)
                 .setAllowedOverRoaming(false)
                 .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, apkName)
-            (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-            status.text = if (isArabic) "بدأ التحميل. عند اكتماله ستجد ملف APK داخل مجلد Downloads في ذاكرة الهاتف." else "Download started. When complete, the APK will be in your phone storage Downloads folder."
+            val downloadId = (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            getSharedPreferences("lenzin_prayer_settings", 0).edit().putLong("pending_update_download_id", downloadId).apply()
+            status.text = if (isArabic) "بدأ التحميل. عند اكتماله سيظهر إشعار «تثبيت التحديث»؛ اضغطه لإكمال التثبيت." else "Download started. When complete, tap the Install update notification to continue."
         } catch (_: Exception) {
             status.text = if (isArabic) "تعذر بدء التحميل." else "Could not start the download."
         }
