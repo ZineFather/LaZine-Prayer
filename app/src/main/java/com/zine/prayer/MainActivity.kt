@@ -193,6 +193,7 @@ class MainActivity:ComponentActivity(){
 
   }
   AnimatedContent(
+   modifier=Modifier.weight(1f).fillMaxWidth(),
    targetState=page,
    transitionSpec={
     (fadeIn(animationSpec=tween(180))+slideInHorizontally(animationSpec=tween(220)){it/12}) togetherWith
