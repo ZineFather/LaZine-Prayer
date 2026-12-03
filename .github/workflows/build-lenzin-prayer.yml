@@ -138,15 +138,17 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.1.1
-            - أوضاع مظهر فاتح وداكن وتلقائي تتبع إعداد النظام.
-            - نسخ احتياطي واستعادة محليان لإعدادات التطبيق وسجل متابعة الصلوات عبر ملف JSON يختاره المستخدم.
-            - لا توجد مزامنة سحابية أو رفع تلقائي للبيانات.
+            ## 🇪🇬 الجديد في 5.1.2
+            - تقسيم الإعدادات إلى أقسام واضحة لتقليل الزحام وتسهيل التنقل.
+            - تذكيرات الأذكار في 07:00 و12:00 و20:00، وتفتح الأذكار المناسبة عند الضغط على الإشعار.
+            - إيقاف تذكيرات الإمساك والإفطار افتراضيًا حتى دخول رمضان، مع تذكير أسبوعي بالمدة المتبقية.
+            - أوضاع مظهر فاتح وداكن وتلقائي، ونسخ احتياطي واستعادة محليان.
 
-            ## 🇬🇧 What's new in 5.1.1
-            - Light, dark, and system appearance modes.
-            - Local backup and restore for app settings and prayer tracking using a user-selected JSON file.
-            - No cloud sync or automatic data upload.
+            ## 🇬🇧 What's new in 5.1.2
+            - Settings are grouped into focused sections for cleaner navigation.
+            - Adhkar reminders at 07:00, 12:00, and 20:00; tapping opens the relevant adhkar screen.
+            - Suhoor and Iftar alerts are off until Ramadan begins; a weekly Ramadan countdown remains.
+            - Light/dark/system themes and local backup/restore remain available.
 
             ## 🇪🇬 السابق في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
