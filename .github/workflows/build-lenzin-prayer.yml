@@ -138,7 +138,7 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.0.0
+            ## 🇪🇬 الجديد في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
             - مفاتيح مستقلة لتشغيل أو إيقاف تذكيرات الأذكار والسحور والإفطار.
             - Widget رمضان يعرض يوم رمضان والتاريخ الهجري وموعد الإمساك والإفطار.
@@ -150,7 +150,7 @@ jobs:
             - **Android 7 Legacy:** للأجهزة التي تعمل بنظام Android 7.0 أو 7.1 (API 24–25).
             - **Modern:** للأجهزة التي تعمل بنظام Android 8.0 أو أحدث (API 26+).
 
-            ## 🇬🇧 What's new in 5.0.0
+            ## 🇬🇧 What's new in 5.0.1
             - Local Ramadan alerts: Suhoor/Imsak reminder about 30 minutes before Fajr and Iftar alert at Maghrib, using the selected city and prayer calculation settings.
             - Separate switches for Adhkar, Suhoor, and Iftar reminders.
             - Ramadan widget now shows the Ramadan day, Hijri date, Suhoor cutoff, and Iftar time.
