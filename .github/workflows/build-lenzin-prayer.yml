@@ -53,11 +53,11 @@ jobs:
           path: ~/.android/debug.keystore
           key: lazine-prayer-signing-v2
 
-      - name: Create the persistent signing key on first run
+      - name: Refuse to rotate the persistent signing key
         if: steps.stable-signing.outputs.cache-hit != 'true'
         run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=LaZine Prayer,O=ZineFather,C=EG"
+          echo "::error::Persistent signing key cache is missing. Refusing to create a new certificate and break APK updates."
+          exit 1
 
       - name: Build Android 7 and modern APKs
         run: |
