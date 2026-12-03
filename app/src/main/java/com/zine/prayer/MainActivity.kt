@@ -127,7 +127,7 @@ class MainActivity:ComponentActivity(){
  var selectedPrayer by remember{mutableStateOf<String?>(null)}
  val selectPrayer = remember { { prayer: String -> selectedPrayer = prayer } }
  val resetSelectedPrayer = remember { { selectedPrayer = null } }
- BackHandler(enabled=page!=0){page=when(page){2->1;1->0;else->0}}
+ BackHandler(enabled=page!=0){page=when(page){2->1;3,4->0;1->0;else->0}}
  if(showExactAlarmDialog) AlertDialog(
   onDismissRequest={showExactAlarmDialog=false},
   title={Text(if(lang=="ar")"فعّل تنبيهات الصلاة الدقيقة" else "Enable reliable prayer alerts")},
@@ -166,12 +166,15 @@ class MainActivity:ComponentActivity(){
    1->SettingsScreen(lang,{lang=it},cityId,{cityId=it},method,{method=it},hanafi,{hanafi=it},offsets,{offsets=it},modes,{modes=it},
     {if(Build.VERSION.SDK_INT>=31 && !ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms())runCatching{ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))};if(Build.VERSION.SDK_INT>=33)runCatching{ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))}},
     {page=2},{runCatching{ctx.startActivity(Intent(ctx,UpdateActivity::class.java))}},{open("https://github.com/ZineFather/LaZine-Prayer")},{audioPicker.launch(arrayOf("audio/*"))},{customAdhanUri=null;pref.edit().remove("custom_adhan_uri").apply()},customAdhanUri,adhanVoice,{adhanVoice=it},{page=0})
-   else->Developer(lang,{page=1})
+   2->Developer(lang,{page=1})
+   3->QiblaScreen(lang,city.lat,city.lon)
+   4->PrayerTrackingScreen(lang)
+   else->Home(lang,city,date,hijri,times,selectedPrayer,countdownName,selectedTarget,nextName,selectPrayer,resetSelectedPrayer)
   }
   }
   }
   Spacer(Modifier.weight(1f))
-  NavigationBar(containerColor=Color(0xE60B111B),modifier=Modifier.navigationBarsPadding()){NavigationBarItem(page==0,{page=0},icon={Text("⌂")},label={Text(if(lang=="ar")"الرئيسية" else "Home")});NavigationBarItem(page!=0,{page=1},icon={Text("⚙")},label={Text(if(lang=="ar")"الإعدادات" else "Settings")})}
+  NavigationBar(containerColor=Color(0xE60B111B),modifier=Modifier.navigationBarsPadding()){NavigationBarItem(page==0,{page=0},icon={Text("⌂")},label={Text(if(lang=="ar")"الرئيسية" else "Home")});NavigationBarItem(page==3,{page=3},icon={Text("Q")},label={Text(if(lang=="ar")"القبلة" else "Qibla")});NavigationBarItem(page==4,{page=4},icon={Text("✓")},label={Text(if(lang=="ar")"متابعة" else "Track")});NavigationBarItem(page==1||page==2,{page=1},icon={Text("⚙")},label={Text(if(lang=="ar")"الإعدادات" else "Settings")})}
  }
 }
 @Composable private fun Home(lang:String,city:City,date:LocalDate,hijri:String,t:PrayerTimes,selected:String?,countdownName:String,targetMillis:Long,next:String,onSelect:(String)->Unit,onReset:()->Unit){
