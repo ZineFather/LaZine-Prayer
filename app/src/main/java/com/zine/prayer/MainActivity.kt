@@ -155,7 +155,7 @@ class MainActivity:ComponentActivity(){
    android.widget.Toast.makeText(ctx,"Backup restored. Reopen the app to refresh settings.",android.widget.Toast.LENGTH_LONG).show()
   }.onFailure{android.widget.Toast.makeText(ctx,it.message?: "Restore failed",android.widget.Toast.LENGTH_LONG).show()}
  }
- var page by remember{mutableStateOf(0)}; var customAdhanUri by remember{mutableStateOf(pref.getString("custom_adhan_uri",null))}; var adhanVoice by remember{mutableStateOf(pref.getString("adhan_voice","adam")?:"adam")}; val audioPicker=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){runCatching{ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)};customAdhanUri=uri.toString();pref.edit().putString("custom_adhan_uri",customAdhanUri).apply()}}; var lang by remember{mutableStateOf(pref.getString("lang","ar")?:"ar")}
+ var page by remember{mutableStateOf(if((ctx as? Activity)?.intent?.getBooleanExtra("open_adhkar",false)==true)5 else 0)}; var customAdhanUri by remember{mutableStateOf(pref.getString("custom_adhan_uri",null))}; var adhanVoice by remember{mutableStateOf(pref.getString("adhan_voice","adam")?:"adam")}; val audioPicker=androidx.activity.compose.rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->if(uri!=null){runCatching{ctx.contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)};customAdhanUri=uri.toString();pref.edit().putString("custom_adhan_uri",customAdhanUri).apply()}}; var lang by remember{mutableStateOf(pref.getString("lang","ar")?:"ar")}
  var cityId by remember{mutableStateOf(pref.getString("city","alex")?:"alex")}; var method by remember{mutableStateOf(pref.getString("method","egypt")?:"egypt")}; var hanafi by remember{mutableStateOf(pref.getBoolean("hanafi",false))}
  var offsets by remember{mutableStateOf(keys.associateWith{pref.getInt("off_"+it,0)})}
  var modes by remember{mutableStateOf(keys.associateWith{
@@ -190,7 +190,7 @@ class MainActivity:ComponentActivity(){
   CompositionLocalProvider(LocalLayoutDirection provides if(lang=="ar")LayoutDirection.Rtl else LayoutDirection.Ltr){
   Row(Modifier.fillMaxWidth().padding(horizontal=18.dp, vertical=12.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Column{Text("LaZine Prayer",fontSize=23.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface);Text(if(lang=="ar")"مواقيت الصلاة بدون إنترنت" else "Offline prayer times",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)}
-   TextButton(onClick={page=1}){Text("⚙  "+if(lang=="ar")"الإعدادات" else "Settings",color=MaterialTheme.colorScheme.primary,fontSize=15.sp)}
+
   }
   AnimatedContent(
    targetState=page,
@@ -209,6 +209,7 @@ class MainActivity:ComponentActivity(){
    2->Developer(lang,{page=1})
    3->QiblaScreen(lang,city.lat,city.lon)
    4->PrayerTrackingScreen(lang)
+   5->AdhkarScreen(lang,(ctx as? Activity)?.intent?.getStringExtra("adhkar_period")?:"morning",{page=0})
    else->Home(lang,city,date,hijri,times,selectedPrayer,countdownName,selectedTarget,nextName,selectPrayer,resetSelectedPrayer)
   }
   }
@@ -275,6 +276,17 @@ class MainActivity:ComponentActivity(){
     Text(PrayerCalculator.format(v,lang),color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,fontSize=16.sp)
    }
   }
+ }
+}
+@Composable private fun AdhkarScreen(lang:String,period:String,back:()->Unit){
+ val ar=lang=="ar"
+ val title=if(ar)when(period){"morning"->"أذكار الصباح";"evening"->"أذكار المساء";else->"أذكار اليوم"}else when(period){"morning"->"Morning adhkar";"evening"->"Evening adhkar";else->"Daily adhkar"}
+ val items=if(ar) listOf("آية الكرسي." to "مرة واحدة","سورة الإخلاص، والفلق، والناس." to "ثلاث مرات","أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له." to "مرة واحدة","رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا." to "ثلاث مرات","سبحان الله وبحمده." to "مائة مرة") else listOf("Ayat al-Kursi." to "Once","Surah Al-Ikhlas, Al-Falaq and An-Nas." to "Three times","We have reached the morning and all sovereignty belongs to Allah." to "Once","I am pleased with Allah as my Lord, Islam as my religion, and Muhammad ﷺ as my Prophet." to "Three times","Glory be to Allah and praise Him." to "100 times")
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+  TextButton(onClick=back){Text(if(ar)"رجوع للرئيسية" else "Back home")}
+  Text(title,fontSize=26.sp,fontWeight=FontWeight.Bold)
+  Text(if(ar)"اقرأ الأذكار بهدوء، ويمكنك الرجوع إليها في أي وقت." else "Read at your own pace. You can return anytime.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+  items.forEach{item->Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),shape=RoundedCornerShape(20.dp)){Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(item.first,fontSize=17.sp,lineHeight=27.sp);Text(item.second,color=MaterialTheme.colorScheme.primary,fontSize=12.sp)}}}
  }
 }
 @Composable private fun SettingsScreen(lang:String,setLang:(String)->Unit,city:String,setCity:(String)->Unit,method:String,setMethod:(String)->Unit,hanafi:Boolean,setHanafi:(Boolean)->Unit,offs:Map<String,Int>,setOffs:(Map<String,Int>)->Unit,modes:Map<String,String>,setModes:(Map<String,String>)->Unit,permissions:()->Unit,developer:()->Unit,checkUpdates:()->Unit,sourceCode:()->Unit,pickAudio:()->Unit,clearAudio:()->Unit,customAudio:String?,adhanVoice:String,setAdhanVoice:(String)->Unit,developerBack:()->Unit,appearance:String,setAppearance:(String)->Unit,exportBackup:()->Unit,importBackup:()->Unit){
