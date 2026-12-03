@@ -347,11 +347,11 @@ class MainActivity:ComponentActivity(){
     if(!ramadanActive) Text(if(ar)"تنبيهات رمضان متوقفة حاليًا، وستُتاح عند دخول شهر رمضان. يوجد تذكير أسبوعي بعدد الأيام المتبقية." else "Ramadan alerts stay disabled until Ramadan begins. A weekly countdown reminder remains active.",fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
-  var muteAllAdhan by remember { mutableStateOf(pref.getBoolean("mute_adhan_all", false)) }
+  var muteAllAdhan by remember { mutableStateOf(reminderPrefs.getBoolean("mute_adhan_all", false)) }
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){
    Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
     Column(Modifier.weight(1f)){Text(if(ar)"كتم صوت الأذان لكل الصلوات" else "Mute Adhan for all prayers",fontWeight=FontWeight.SemiBold);Text(if(ar)"يوقف تشغيل صوت الأذان مع الاحتفاظ بإشعارات الصلاة" else "Stops Adhan playback while keeping prayer notifications",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
-    Switch(checked=muteAllAdhan,onCheckedChange={muteAllAdhan=it;pref.edit().putBoolean("mute_adhan_all",it).apply()})
+    Switch(checked=muteAllAdhan,onCheckedChange={muteAllAdhan=it;reminderPrefs.edit().putBoolean("mute_adhan_all",it).apply()})
    }
   }
   Text(if(ar)"تنبيه كل صلاة" else "Prayer notifications",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
