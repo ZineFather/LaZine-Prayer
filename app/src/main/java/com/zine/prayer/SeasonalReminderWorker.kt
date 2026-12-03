@@ -101,7 +101,6 @@ class SeasonalReminderWorker(context: Context, params: WorkerParameters) : Corou
                 "3-12" -> if (ar) "ذكرى المولد النبوي" to "أكثروا من الصلاة والسلام على النبي ﷺ." else "Mawlid reminder" to "Send blessings and peace upon Prophet Muhammad ﷺ."
                 "7-27" -> if (ar) "تذكير بليلة الإسراء والمعراج" to "تذكير بالسيرة والصلاة، مع العلم باختلاف أهل العلم في تخصيص هذه الليلة." else "Isra and Mi'raj reminder" to "A moment to reflect on the Seerah; scholars differ on special observances for this date."
                 "8-15" -> if (ar) "منتصف شعبان" to "استعد لرمضان بالإكثار من الطاعة والعمل الصالح." else "Mid-Sha'ban" to "Prepare for Ramadan with good deeds and worship."
-                "9-1" -> if (ar) "رمضان مبارك" to "نسأل الله أن يتقبل منا ومنكم الصيام والقيام." else "Ramadan Mubarak" to "May Allah accept your fasting and prayers."
                 "9-17" -> if (ar) "تذكير بغزوة بدر" to "تعرّف على دروس السيرة النبوية في شهر رمضان." else "Battle of Badr remembrance" to "Reflect on lessons from the Prophet's Seerah in Ramadan."
                 "9-21" -> if (ar) "العشر الأواخر من رمضان" to "اجتهد في الدعاء والعبادة وتحري ليلة القدر." else "Last ten nights of Ramadan" to "Make time for prayer, remembrance, and seeking Laylat al-Qadr."
                 "10-1" -> if (ar) "عيد الفطر المبارك" to "تقبل الله طاعتكم، وكل عام وأنتم بخير." else "Eid al-Fitr Mubarak" to "May Allah accept your worship. Eid Mubarak."
