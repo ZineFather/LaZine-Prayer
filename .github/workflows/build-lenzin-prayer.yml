@@ -138,19 +138,19 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.1.8
-            - استعادة صفحة إعدادات كاملة قابلة للتمرير بدل تقسيم الإعدادات إلى تبويبات تخفي أجزاء كبيرة من الخيارات.
-            - إظهار إعدادات المدينة وطرق الحساب وتعديلات المواقيت وأصوات المؤذن والملفات الصوتية المخصصة وأوضاع إشعارات كل صلاة في نفس الصفحة.
-            - إبقاء أزرار فحص التحديثات وإدارة الأذونات والنسخ الاحتياطي والاستعادة والكود المصدري متاحة بوضوح أسفل الإعدادات.
-            - الحفاظ على تذكيرات الأذكار والجمعة والمناسبات ورمضان، مع استمرار تدفق تثبيت التحديث بعد اكتمال التحميل.
-            - الحفاظ على واجهات Widgets المحسنة دون تغيير معرفات الويدجت.
+            ## 🇪🇬 الجديد في 5.1.9
+            - إضافة فحص تلقائي لإصدارات GitHub في الخلفية كل 12 ساعة، مع إشعار واحد لكل إصدار جديد والضغط عليه يفتح مركز التحديثات.
+            - أول فحص تلقائي يتم بعد 12 ساعة من تثبيت هذا الإصدار؛ ويمكن فحص التحديثات يدويًا من مركز التحديثات في أي وقت.
+            - إضافة مفتاح عام لكتم صوت الأذان لكل الصلوات مع استمرار إشعارات الصلاة، بالإضافة إلى التحكم المنفصل لكل صلاة.
+            - تحسين ألوان Light Mode والتباين والخلفيات لتكون أوضح وأكثر هدوءًا.
+            - الحفاظ على تنزيل APK وتدفق فتح مثبت أندرويد.
 
-            ## 🇬🇧 What's new in 5.1.8
-            - Restored one complete scrollable settings page instead of category tabs that hid large groups of options.
-            - City, calculation methods, prayer-time offsets, Adhan voices, custom audio, and per-prayer notification modes are visible in the same settings flow.
-            - Update checking, permissions, local backup/restore, and source-code actions remain accessible at the bottom of settings.
-            - Preserved adhkar, Friday, seasonal and Ramadan reminders, plus the guided post-download installer flow.
-            - Kept the refreshed widget layouts and existing widget identifiers.
+            ## 🇬🇧 What's new in 5.1.9
+            - Added a background GitHub release check every 12 hours, with one notification per newly published version; tapping it opens Update Center.
+            - The first automatic check is scheduled 12 hours after this version is installed. Manual checks remain available anytime.
+            - Added a global Mute Adhan switch that keeps prayer notifications while suppressing Adhan playback, alongside per-prayer controls.
+            - Refined Light Mode colors, contrast, and surfaces for clearer reading.
+            - Preserved APK download and Android installer handoff.
 
             ## 🇪🇬 السابق في 5.0.1
             - تنبيهات رمضان المحلية: تذكير الإمساك قبل الفجر بنحو 30 دقيقة وتنبيه الإفطار عند المغرب، حسب المدينة وطريقة الحساب والإزاحات المختارة.
