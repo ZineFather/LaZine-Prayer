@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.os.Environment
 import android.view.Gravity
 import android.view.View
+import android.text.method.LinkMovementMethod
+import android.text.util.Linkify
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -132,7 +134,7 @@ class UpdateActivity : Activity() {
         heading.addView(label("CHANGELOG", 10f, 0xFF6F9CC8.toInt(), true))
         changelog.addView(heading)
         addGap(changelog, 10)
-        notes = label(if (isArabic) "سجّل فحصًا لعرض سجل التغييرات الخاص بآخر إصدار." else "Check for updates to load the latest release notes.", 13f, 0xFFD1DBE5.toInt())
+        notes = label(if (isArabic) "سجّل فحصًا لعرض سجل التغييرات الخاص بآخر إصدار." else "Check for updates to load the latest release notes.", 13f, 0xFFD1DBE5.toInt()).apply { setLinkTextColor(0xFF82B9F5.toInt()); linksClickable = true; movementMethod = LinkMovementMethod.getInstance() }
         notes.setLineSpacing(dp(4).toFloat(), 1f)
         changelog.addView(notes)
         root.addView(changelog)
@@ -220,6 +222,7 @@ class UpdateActivity : Activity() {
                     notes.text = formatReleaseNotes(body.ifBlank {
                         if (isArabic) "لا توجد تفاصيل مرفقة لهذا الإصدار." else "No release notes were attached."
                     })
+                    Linkify.addLinks(notes, Linkify.WEB_URLS)
                     download.isEnabled = updateAvailable
                     download.text = if (updateAvailable) {
                         if (isArabic) "تحميل $remoteVersion" else "Download $remoteVersion"
