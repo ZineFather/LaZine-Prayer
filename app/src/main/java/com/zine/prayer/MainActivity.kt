@@ -215,14 +215,14 @@ class MainActivity:ComponentActivity(){
   }
   }
   }
-  NavigationBar(containerColor=Color(0xE60B111B),modifier=Modifier.navigationBarsPadding()){NavigationBarItem(page==0,{page=0},icon={Text("⌂")},label={Text(if(lang=="ar")"الرئيسية" else "Home")});NavigationBarItem(page==3,{page=3},icon={Text("Q")},label={Text(if(lang=="ar")"القبلة" else "Qibla")});NavigationBarItem(page==4,{page=4},icon={Text("✓")},label={Text(if(lang=="ar")"متابعة" else "Track")});NavigationBarItem(page==1||page==2,{page=1},icon={Text("⚙")},label={Text(if(lang=="ar")"الإعدادات" else "Settings")})}
+  NavigationBar(containerColor=MaterialTheme.colorScheme.surface,modifier=Modifier.navigationBarsPadding()){NavigationBarItem(page==0,{page=0},icon={Text("⌂")},label={Text(if(lang=="ar")"الرئيسية" else "Home")});NavigationBarItem(page==3,{page=3},icon={Text("Q")},label={Text(if(lang=="ar")"القبلة" else "Qibla")});NavigationBarItem(page==4,{page=4},icon={Text("✓")},label={Text(if(lang=="ar")"متابعة" else "Track")});NavigationBarItem(page==1||page==2,{page=1},icon={Text("⚙")},label={Text(if(lang=="ar")"الإعدادات" else "Settings")})}
  }
 }
 @Composable private fun Home(lang:String,city:City,date:LocalDate,hijri:String,t:PrayerTimes,selected:String?,countdownName:String,targetMillis:Long,next:String,onSelect:(String)->Unit,onReset:()->Unit){
  val ar=lang=="ar"
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Card(shape=RoundedCornerShape(30.dp),colors=CardDefaults.cardColors(containerColor=Color(0xD0161A20)),border=BorderStroke(1.dp,Color(0x55FFFFFF)),modifier=Modifier.fillMaxWidth().animateContentSize()){
-   Box(Modifier.background(Brush.linearGradient(listOf(Color(0x20FFFFFF),Color(0x08000000),Color(0x141B2A3A))),RoundedCornerShape(30.dp)).padding(22.dp)){
+  Card(shape=RoundedCornerShape(30.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,Color(0x55FFFFFF)),modifier=Modifier.fillMaxWidth().animateContentSize()){
+   Box(Modifier.background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.62f),MaterialTheme.colorScheme.surface,MaterialTheme.colorScheme.surface)),RoundedCornerShape(30.dp)).padding(22.dp)){
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)){
      Text(if(ar)city.ar else city.en,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
      Text(if(ar)"مواقيت الصلاة" else "Prayer times",fontSize=25.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface)
@@ -267,7 +267,7 @@ class MainActivity:ComponentActivity(){
  t.entries().forEach{(k,v)->
   val isSelected=selected==k
   val isNext=selected==null&&k==next
-  Card(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);onSelect(k)},shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=if(isSelected)Color(0xD52A3039) else if(isNext)Color(0xB51D252F) else Glass),border=BorderStroke(1.dp,if(isSelected)Color.White.copy(alpha=.72f) else if(isNext)Color.White.copy(alpha=.38f) else GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){
+  Card(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);onSelect(k)},shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=if(isSelected)MaterialTheme.colorScheme.secondaryContainer else if(isNext)MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,if(isSelected)MaterialTheme.colorScheme.primary.copy(alpha=.65f) else MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth().animateContentSize()){
    Row(Modifier.fillMaxWidth().padding(horizontal=17.dp,vertical=15.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
      Box(Modifier.size(38.dp).clip(CircleShape).background(if(isSelected||isNext)MaterialTheme.colorScheme.primary.copy(alpha=.20f) else MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){Text(when(k){"fajr"->"☾";"sunrise"->"☀";"dhuhr"->"◉";"asr"->"◷";"maghrib"->"◒";else->"☽"},color=MaterialTheme.colorScheme.primary,fontSize=17.sp)}
@@ -310,8 +310,8 @@ class MainActivity:ComponentActivity(){
    Text(if(ar)"اللغة" else "Language",fontWeight=FontWeight.SemiBold)
    Row{FilterChip(lang=="ar",{setLang("ar")},{Text("العربية")});Spacer(Modifier.width(8.dp));FilterChip(lang=="en",{setLang("en")},{Text("English")})}
   }}
-  Card(colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"المدينة" else "City",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={cityMenu=true},modifier=Modifier.fillMaxWidth()){Text(if(ar)cityList.first{it.id==city}.ar else cityList.first{it.id==city}.en)};DropdownMenu(expanded=cityMenu,onDismissRequest={cityMenu=false}){cityList.forEach{c->DropdownMenuItem(text={Text(if(ar)c.ar else c.en)},onClick={setCity(c.id);cityMenu=false})}}}}}
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={methodMenu=true},modifier=Modifier.fillMaxWidth()){Text(when(method){"egypt"->if(ar)"الهيئة المصرية" else "Egyptian Survey";"mwl"->"Muslim World League";"isna"->"ISNA";"karachi"->"Karachi";"dubai"->"Dubai";"kuwait"->"Kuwait";"qatar"->"Qatar";"singapore"->"Singapore";"turkey"->"Diyanet / Turkey";else->"Umm al-Qura"})};DropdownMenu(expanded=methodMenu,onDismissRequest={methodMenu=false}){listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura").forEach{(id,label)->DropdownMenuItem(text={Text(label)},onClick={setMethod(id);methodMenu=false})}}}}}
+  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"المدينة" else "City",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={cityMenu=true},modifier=Modifier.fillMaxWidth()){Text(if(ar)cityList.first{it.id==city}.ar else cityList.first{it.id==city}.en)};DropdownMenu(expanded=cityMenu,onDismissRequest={cityMenu=false}){cityList.forEach{c->DropdownMenuItem(text={Text(if(ar)c.ar else c.en)},onClick={setCity(c.id);cityMenu=false})}}}}}
+  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={methodMenu=true},modifier=Modifier.fillMaxWidth()){Text(when(method){"egypt"->if(ar)"الهيئة المصرية" else "Egyptian Survey";"mwl"->"Muslim World League";"isna"->"ISNA";"karachi"->"Karachi";"dubai"->"Dubai";"kuwait"->"Kuwait";"qatar"->"Qatar";"singapore"->"Singapore";"turkey"->"Diyanet / Turkey";else->"Umm al-Qura"})};DropdownMenu(expanded=methodMenu,onDismissRequest={methodMenu=false}){listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura").forEach{(id,label)->DropdownMenuItem(text={Text(label)},onClick={setMethod(id);methodMenu=false})}}}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.padding(14.dp)){Text(if(ar)"حساب العصر" else "Asr method");Row(verticalAlignment=Alignment.CenterVertically){RadioButton(!hanafi,{setHanafi(false)});Text(if(ar)"قياسي" else "Standard")};Row(verticalAlignment=Alignment.CenterVertically){RadioButton(hanafi,{setHanafi(true)});Text(if(ar)"حنفي" else "Hanafi")}}}
   Text(if(ar)"تعديل المواقيت بالدقائق" else "Minute adjustments",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
   keys.forEach{k->Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(if(ar)arNames[k]!! else enNames[k]!!);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)-1)))}){Text("−")};Text((offs[k]?:0).toString(),color=MaterialTheme.colorScheme.primary);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)+1)))}){Text("+")}}}}
@@ -324,22 +324,22 @@ class MainActivity:ComponentActivity(){
      Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"٧ ص • ١١ ص • ٣ م • ٧ م" else "7 AM • 11 AM • 3 PM • 7 PM",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=adhkarEnabled,onCheckedChange={adhkarEnabled=it;reminderPrefs.edit().putBoolean("adhkar_enabled",it).apply();scheduleDailyAdhkarAlarms(ctx)})
     }
-    HorizontalDivider(color=GlassBorder)
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تذكير الجمعة" else "Friday reminders");Text(if(ar)"صلاة الجمعة • سورة الكهف • الصلاة على النبي ﷺ" else "Jumu’ah prayer • Al-Kahf • Salawat",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=fridayEnabled,onCheckedChange={fridayEnabled=it;reminderPrefs.edit().putBoolean("friday_reminder_enabled",it).apply()})
     }
-    HorizontalDivider(color=GlassBorder)
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"المناسبات الهجرية والموسمية" else "Hijri & seasonal occasions");Text(if(ar)"تذكيرات المناسبات والأيام الإسلامية" else "Islamic dates and seasonal reminders",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=seasonalEnabled,onCheckedChange={seasonalEnabled=it;reminderPrefs.edit().putBoolean("seasonal_reminders_enabled",it).apply()})
     }
-    HorizontalDivider(color=GlassBorder)
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تنبيه الإمساك والسحور" else "Suhoor / Fajr reminder");Text(if(ar)"قبل الفجر بحوالي 30 دقيقة خلال رمضان" else "About 30 minutes before Fajr in Ramadan",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=suhoorEnabled&&ramadanActive,enabled=ramadanActive,onCheckedChange={suhoorEnabled=it;reminderPrefs.edit().putBoolean("ramadan_suhoor_enabled",it).apply()})
     }
-    HorizontalDivider(color=GlassBorder)
+    HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تنبيه الإفطار" else "Iftar reminder");Text(if(ar)"عند موعد المغرب حسب المدينة المختارة" else "At Maghrib for the selected city",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
      Switch(checked=iftarEnabled&&ramadanActive,enabled=ramadanActive,onCheckedChange={iftarEnabled=it;reminderPrefs.edit().putBoolean("ramadan_iftar_enabled",it).apply()})
@@ -376,7 +376,7 @@ class MainActivity:ComponentActivity(){
  val ar=lang=="ar"
  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=18.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
   TextButton(onClick=back){Text("‹  "+if(ar)"رجوع للإعدادات" else "Back to Settings")}
-  Card(colors=CardDefaults.cardColors(containerColor=Color(0xD9162232)),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(28.dp),modifier=Modifier.fillMaxWidth()){
+  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(28.dp),modifier=Modifier.fillMaxWidth()){
    Column(Modifier.fillMaxWidth().padding(24.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)){
     Text("ZineFather",fontSize=27.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface)
     Text("@ZineFather",fontSize=14.sp,color=MaterialTheme.colorScheme.primary)
@@ -384,7 +384,7 @@ class MainActivity:ComponentActivity(){
    }
   }
   Text(if(ar)"نبذة عن المطور" else "ABOUT THE DEVELOPER",fontSize=12.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
-  Card(colors=CardDefaults.cardColors(containerColor=Glass),border=BorderStroke(1.dp,GlassBorder),shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth()){
+  Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shape=RoundedCornerShape(22.dp),modifier=Modifier.fillMaxWidth()){
    Text(if(ar)"مطور رومات أندرويد ومؤسس ZineROM. يعمل على تطوير رومات Samsung وأدوات أندرويد ومواقع وتطبيقات، ويهتم بتحسين تجربة الاستخدام ودعم الأجهزة." else "Android ROM developer and founder of ZineROM. Focused on Samsung custom ROMs, Android tools, websites and apps, with an emphasis on usability and device support.",modifier=Modifier.padding(18.dp),fontSize=14.sp,lineHeight=22.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
   }
 
