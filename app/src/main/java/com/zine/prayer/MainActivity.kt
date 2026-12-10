@@ -416,16 +416,20 @@ internal fun scheduleAlarms(c:Context,t:PrayerTimes,d:LocalDate,modes:Map<String
   if(at<=now){am.cancel(pi);return@forEach}
   try{
    if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){
-    android.util.Log.w("LaZinePrayer","Exact-alarm permission missing; using best-effort alarm for $k at $at")
+    android.util.Log.e("LaZinePrayer","Exact-alarm permission missing; prayer $k cannot be guaranteed on time")
     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)
    }else{
-    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)
-    android.util.Log.i("LaZinePrayer","Scheduled exact $k alarm at $at")
+    // User-visible exact alarm; avoids ordinary idle alarm delivery throttling.
+    val showIntent=PendingIntent.getActivity(c,9100,Intent(c,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    am.setAlarmClock(AlarmManager.AlarmClockInfo(at,showIntent),pi)
+    android.util.Log.i("LaZinePrayer","Scheduled exact alarm-clock prayer $k at $at")
    }
   }catch(e:SecurityException){
-   android.util.Log.e("LaZinePrayer","Could not schedule $k alarm; check Alarms & reminders permission",e)
+   android.util.Log.e("LaZinePrayer","Exact alarm permission denied for $k; using best-effort fallback",e)
+   runCatching{am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)}
   }catch(e:RuntimeException){
-   android.util.Log.e("LaZinePrayer","Could not schedule $k alarm",e)
+   android.util.Log.e("LaZinePrayer","Could not schedule $k alarm; trying best-effort fallback",e)
+   runCatching{am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,at,pi)}
   }
  }
 }
