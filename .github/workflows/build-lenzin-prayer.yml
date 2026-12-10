@@ -43,7 +43,10 @@ jobs:
           ffmpeg -y -i app/src/main/res/raw/aqib_source.mp3 -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 6 app/src/main/res/raw/adhan_aqib.ogg
           ffmpeg -y -i app/src/main/res/raw/andrewler_source.ogg -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 6 app/src/main/res/raw/adhan_andrewler.ogg
           ffmpeg -y -i app/src/main/res/raw/ejaz215_source.ogg -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 6 app/src/main/res/raw/adhan_ejaz215.ogg
-          ffmpeg -y -i app/src/main/res/raw/makkah_source.webm -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 6 app/src/main/res/raw/adhan_makkah.ogg
+          ffmpeg -y -i app/src/main/res/raw/makkah_source.webm -map 0:a:0 -vn -af "loudnorm=I=-16:TP=-1.5:LRA=11" -c:a libvorbis -q:a 6 app/src/main/res/raw/adhan_makkah.ogg
+          test -s app/src/main/res/raw/adhan_makkah.ogg
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of default=noprint_wrappers=1 app/src/main/res/raw/adhan_makkah.ogg | grep -Fxq "codec_name=vorbis"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 app/src/main/res/raw/adhan_makkah.ogg | awk '{ if ($1 < 60) exit 1 }'
 
       - name: Restore stable APK signing key
         id: stable-signing
@@ -138,14 +141,14 @@ jobs:
             **Download the second file (02 - Android 7 Legacy) only for Android 7.0/7.1.**
             These are separate apps; one cannot update or replace the other.
 
-            ## 🇪🇬 الجديد في 5.1.9
+            ## 🇪🇬 LaZine Prayer 5.2.0 HOTFIX\n            - إزالة صفحة About Developer القديمة واستبدالها برابط المطور Zine Father على Telegram.\n            - إضافة رابط مباشر لاقتراحات المستخدمين والإبلاغ عن المشاكل في ZineROM Project.\n            - تحسين فحص وتجهيز ملف أذان المسجد الحرام (مكة) أثناء البناء، والتحقق من وجود المسار الصوتي وصلاحيته قبل إصدار APK.\n            - مراجعة جدولة مواقيت الصلاة والتنبيهات الدقيقة مع الإبقاء على إعدادات المستخدم.\n\n            ## 🇪🇬 السابق في 5.1.9
             - إضافة فحص تلقائي لإصدارات GitHub في الخلفية كل 12 ساعة، مع إشعار واحد لكل إصدار جديد والضغط عليه يفتح مركز التحديثات.
             - أول فحص تلقائي يتم بعد 12 ساعة من تثبيت هذا الإصدار؛ ويمكن فحص التحديثات يدويًا من مركز التحديثات في أي وقت.
             - إضافة مفتاح عام لكتم صوت الأذان لكل الصلوات مع استمرار إشعارات الصلاة، بالإضافة إلى التحكم المنفصل لكل صلاة.
             - تحسين ألوان Light Mode والتباين والخلفيات لتكون أوضح وأكثر هدوءًا.
             - الحفاظ على تنزيل APK وتدفق فتح مثبت أندرويد.
 
-            ## 🇬🇧 What's new in 5.1.9
+            ## 🇬🇧 LaZine Prayer 5.2.0 HOTFIX\n            - Replaced the old About Developer screen with a direct Zine Father Telegram link.\n            - Added a direct link for user suggestions and bug reports in ZineROM Project.\n            - Strengthened the build-time validation of the Masjid al-Haram (Makkah) Adhan audio asset.\n            - Reviewed prayer alarm scheduling while preserving user settings.\n\n            ## 🇬🇧 Previous changes in 5.1.9
             - Added a background GitHub release check every 12 hours, with one notification per newly published version; tapping it opens Update Center.
             - The first automatic check is scheduled 12 hours after this version is installed. Manual checks remain available anytime.
             - Added a global Mute Adhan switch that keeps prayer notifications while suppressing Adhan playback, alongside per-prayer controls.
