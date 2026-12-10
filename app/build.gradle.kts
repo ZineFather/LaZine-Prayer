@@ -11,7 +11,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 41
-        versionName = "5.2.0 HOTFIX"
+        versionName = "5.2.0"
     }
     signingConfigs {
         create("lazineStable") {
