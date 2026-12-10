@@ -123,7 +123,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: LaZine Prayer ${{ env.APP_VERSION }}
+          name: LaZine Prayer ${{ env.APP_VERSION }} HOTFIX
           target_commitish: ${{ github.sha }}
           files: |
             release/01-LaZinePrayer-Modern-${{ env.APP_VERSION }}.apk
