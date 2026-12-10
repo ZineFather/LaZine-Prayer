@@ -10,8 +10,8 @@ android {
         applicationId = "com.zine.prayer"
         minSdk = 24
         targetSdk = 35
-        versionCode = 42
-        versionName = "5.2.1"
+        versionCode = 43
+        versionName = "5.2.2"
     }
     signingConfigs {
         create("lazineStable") {
