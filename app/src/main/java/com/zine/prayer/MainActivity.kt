@@ -10,7 +10,6 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -196,8 +195,7 @@ class MainActivity:ComponentActivity(){
    modifier=Modifier.weight(1f).fillMaxWidth(),
    targetState=page,
    transitionSpec={
-    (fadeIn(animationSpec=tween(180))+slideInHorizontally(animationSpec=tween(220)){it/12}) togetherWith
-     (fadeOut(animationSpec=tween(120))+slideOutHorizontally(animationSpec=tween(180)){-it/12})
+    fadeIn(animationSpec=tween(90)) togetherWith fadeOut(animationSpec=tween(60))
    },
    label="screen_navigation"
   ){ targetPage ->
@@ -221,7 +219,7 @@ class MainActivity:ComponentActivity(){
 @Composable private fun Home(lang:String,city:City,date:LocalDate,hijri:String,t:PrayerTimes,selected:String?,countdownName:String,targetMillis:Long,next:String,onSelect:(String)->Unit,onReset:()->Unit){
  val ar=lang=="ar"
  Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-  Card(shape=RoundedCornerShape(30.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,Color(0x55FFFFFF)),modifier=Modifier.fillMaxWidth().animateContentSize()){
+  Card(shape=RoundedCornerShape(30.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,Color(0x55FFFFFF)),modifier=Modifier.fillMaxWidth()){
    Box(Modifier.background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.62f),MaterialTheme.colorScheme.surface,MaterialTheme.colorScheme.surface)),RoundedCornerShape(30.dp)).padding(22.dp)){
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)){
      Text(if(ar)city.ar else city.en,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
