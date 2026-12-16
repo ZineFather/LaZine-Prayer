@@ -81,6 +81,14 @@ jobs:
           echo "APP_VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "RELEASE_TAG=v${VERSION// /-}-build-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
+      - name: Prepare release changelog for this exact version
+        run: |
+          set -euo pipefail
+          CHANGELOG="CHANGELOG_${APP_VERSION}.md"
+          test -s "$CHANGELOG"
+          mkdir -p release
+          cp "$CHANGELOG" release/RELEASE_NOTES.md
+
       - name: Verify APK integrity, signatures, and package metadata
         shell: bash
         run: |
@@ -128,59 +136,6 @@ jobs:
           files: |
             release/01-LaZinePrayer-Modern-${{ env.APP_VERSION }}.apk
             release/02-LaZinePrayer-Android7-Legacy-${{ env.APP_VERSION }}.apk
-          generate_release_notes: true
-          make_latest: true
-          body: |
-            ## 🇪🇬 الجديد في LaZine Prayer 5.2.1
-
-            - تحديث تسجيل أذان المسجد الحرام (مكة) لإزالة المقدمة الصوتية قبل بداية الأذان.
-            - ضبط مستوى الصوت وإضافة تلاشي قصير جدًا عند البداية.
-            - تحسين التحقق من الملف الصوتي أثناء عملية البناء قبل نشر APK.
-
-            ## 🇬🇧 What's new in LaZine Prayer 5.2.1
-
-            - Updated the Masjid al-Haram (Makkah) Adhan recording to remove the ambient lead-in before the Adhan.
-            - Applied loudness normalization and a very short fade-in.
-            - Improved build-time validation of the audio asset before publishing the APK.
-
-            ---
-
-            ## 🇪🇬 تغييرات الإصدار السابق 5.1.9
-
-            - إضافة فحص تلقائي لإصدارات GitHub في الخلفية كل 12 ساعة، مع إشعار واحد لكل إصدار جديد يفتح مركز التحديثات.
-            - إمكانية فحص التحديثات يدويًا في أي وقت من مركز التحديثات.
-            - إضافة مفتاح عام لكتم صوت الأذان مع استمرار إشعارات الصلاة، بالإضافة إلى التحكم المنفصل لكل صلاة.
-            - تحسين ألوان الوضع الفاتح والتباين والخلفيات.
-            - الحفاظ على تنزيل APK وفتح مُثبّت أندرويد بعد اكتمال التحميل.
-
-            ## 🇬🇧 Previous changes in 5.1.9
-
-            - Added automatic GitHub release checks every 12 hours, with one notification per new version that opens Update Center.
-            - Manual update checks remain available at any time.
-            - Added a global Adhan mute switch while keeping prayer notifications, alongside per-prayer controls.
-            - Refined Light Mode colors, contrast, and backgrounds.
-            - Preserved APK downloading and Android installer handoff.
-
-            ---
-
-            ## 🇪🇬 تغييرات الإصدار 5.0.1
-
-            - تنبيهات رمضان المحلية للإمساك والإفطار حسب إعدادات المدينة والحساب.
-            - مفاتيح مستقلة لتذكيرات الأذكار والسحور والإفطار.
-            - ويدجت رمضان وويدجت الصلاة القادمة.
-            - مناسبات هجرية موسمية تعمل دون إنترنت.
-            - الحفاظ على شهادة توقيع APK ثابتة والتحقق منها قبل النشر.
-
-            ## 🇬🇧 Changes in 5.0.1
-
-            - Local Ramadan Imsak and Iftar alerts based on the selected city and calculation settings.
-            - Separate controls for Adhkar, Suhoor, and Iftar reminders.
-            - Ramadan and next-prayer widgets.
-            - Offline seasonal Hijri occasions.
-            - Preserved and verified the stable APK signing certificate.
-
-            ---
-
-            **ملاحظة:** ملفات APK متاحة ضمن Assets أسفل صفحة الإصدار.
-            **Note:** APK files are available in the Assets section below.
+          body_path: release/RELEASE_NOTES.md
+          generate_release_notes: false
           fail_on_unmatched_files: true
