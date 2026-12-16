@@ -246,9 +246,8 @@ class MainActivity:ComponentActivity(){
   }
  }
  val seconds=((targetMillis-nowMillis)/1000L).coerceAtLeast(0L)
- AnimatedContent(targetState=seconds,label="countdown_digits",transitionSpec={fadeIn(tween(110)) togetherWith fadeOut(tween(90))}){
-  Text("%02d:%02d:%02d".format(it/3600,(it%3600)/60,it%60),fontSize=42.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
- }
+ 
+  Text("%02d:%02d:%02d".format(seconds/3600,(seconds%3600)/60,seconds%60),fontSize=42.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
 }
 
 @Composable private fun PrayerRows(t:PrayerTimes,lang:String,selected:String?,next:String,onSelect:(String)->Unit){
@@ -294,7 +293,7 @@ class MainActivity:ComponentActivity(){
  var cityMenu by remember{mutableStateOf(false)}
  var methodMenu by remember{mutableStateOf(false)}
   Text(if(ar)"التفضيلات" else "Preferences",fontSize=26.sp,fontWeight=FontWeight.Bold)
-  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth().animateContentSize()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+  Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,GlassBorder),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
    Text(if(ar)"المظهر" else "Appearance",fontWeight=FontWeight.SemiBold)
    Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf("system" to (if(ar)"تلقائي" else "System"),"light" to (if(ar)"فاتح" else "Light"),"dark" to (if(ar)"داكن" else "Dark")).forEach{(id,label)->FilterChip(selected=appearance==id,onClick={setAppearance(id)},label={Text(label)})}}
    Text(if(ar)"اللغة" else "Language",fontWeight=FontWeight.SemiBold)
