@@ -79,7 +79,9 @@ class UpdateActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(22), dp(20), dp(28))
+            val statusBarId = resources.getIdentifier("status_bar_height", "dimen", "android")
+            val statusBarInset = if (statusBarId > 0) resources.getDimensionPixelSize(statusBarId) else dp(24)
+            setPadding(dp(20), statusBarInset + dp(16), dp(20), dp(28))
             setBackgroundColor(0xFF070B11.toInt())
             layoutDirection = if (isArabic) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
@@ -103,7 +105,7 @@ class UpdateActivity : Activity() {
         addGap(hero, 9)
         hero.addView(label(if (isArabic) "خلّ تطبيقك محدّثًا" else "Keep your app up to date", 21f, 0xFFFFFFFF.toInt(), true))
         addGap(hero, 5)
-        hero.addView(label(if (isArabic) "تحقق من أحدث إصدار واعرف كل التغييرات قبل التحميل." else "Check the latest release and review what changed before downloading.", 13f, 0xFFBDCAD8.toInt()))
+        hero.addView(label(if (isArabic) "آخر إصدار وسجل تغييراته وملف التحديث المناسب لجهازك في مكان واحد." else "Check the latest release and review what changed before downloading.", 13f, 0xFFBDCAD8.toInt()))
         root.addView(hero)
         addGap(root, 14)
 
@@ -117,24 +119,27 @@ class UpdateActivity : Activity() {
         currentBox.addView(installed)
         val latestBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.RIGHT }
         latestBox.addView(label(if (isArabic) "أحدث إصدار" else "LATEST RELEASE", 11f, 0xFF9EADBD.toInt()))
-        latest = label(if (isArabic) "لم يتم الفحص" else "Not checked", 18f, 0xFF82B9F5.toInt(), true)
+        val cached = getSharedPreferences("update_center_cache", 0)
+        val cachedVersion = cached.getString("latest_version", null)
+        latest = label(cachedVersion ?: if (isArabic) "جارٍ الفحص..." else "Checking...", 18f, 0xFF82B9F5.toInt(), true)
         latestBox.addView(latest)
         row.addView(currentBox, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(latestBox)
         versions.addView(row)
         addGap(versions, 12)
-        status = label(if (isArabic) "اضغط «فحص التحديثات» للبحث عن إصدار جديد." else "Tap Check for updates to look for a new release.", 13f, 0xFFB9C6D4.toInt())
+        status = label(if (isArabic) "جارٍ جلب حالة التحديثات..." else "Loading update status...", 13f, 0xFFB9C6D4.toInt())
         versions.addView(status)
         root.addView(versions)
         addGap(root, 14)
 
         val changelog = card()
         val heading = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        heading.addView(label(if (isArabic) "ما الجديد؟" else "WHAT'S NEW", 15f, 0xFFF4F7FB.toInt(), true), LinearLayout.LayoutParams(0, -2, 1f))
-        heading.addView(label("CHANGELOG", 10f, 0xFF6F9CC8.toInt(), true))
+        heading.addView(label(if (isArabic) "سجل تغييرات أحدث إصدار" else "LATEST RELEASE NOTES", 15f, 0xFFF4F7FB.toInt(), true), LinearLayout.LayoutParams(0, -2, 1f))
+        heading.addView(label(if (isArabic) "التغييرات" else "CHANGES", 10f, 0xFF6F9CC8.toInt(), true))
         changelog.addView(heading)
         addGap(changelog, 10)
-        notes = label(if (isArabic) "سجّل فحصًا لعرض سجل التغييرات الخاص بآخر إصدار." else "Check for updates to load the latest release notes.", 13f, 0xFFD1DBE5.toInt()).apply { setLinkTextColor(0xFF82B9F5.toInt()); linksClickable = true; movementMethod = LinkMovementMethod.getInstance() }
+        val cachedBody = cached.getString("latest_body", null)
+        notes = label(if (cachedBody != null) formatReleaseNotes(cachedBody) else if (isArabic) "جارٍ تحميل سجل تغييرات أحدث إصدار..." else "Loading the latest release notes...", 13f, 0xFFD1DBE5.toInt()).apply { setLinkTextColor(0xFF82B9F5.toInt()); linksClickable = true; movementMethod = LinkMovementMethod.getInstance() }
         notes.setLineSpacing(dp(4).toFloat(), 1f)
         changelog.addView(notes)
         root.addView(changelog)
@@ -174,6 +179,8 @@ class UpdateActivity : Activity() {
             addView(root)
         }
         setContentView(scroll)
+        if (cachedBody != null) status.text = if (isArabic) "آخر سجل تغييرات محفوظ: $cachedVersion" else "Cached release notes: $cachedVersion"
+        checkUpdates()
     }
 
     private fun checkUpdates() {
@@ -209,6 +216,7 @@ class UpdateActivity : Activity() {
                 val url = asset.optString("browser_download_url")
                 val name = asset.optString("name")
                 val body = data.optString("body", "").trim()
+                getSharedPreferences("update_center_cache", 0).edit().putString("latest_version", remoteVersion.ifBlank { tag }).putString("latest_body", body).apply()
                 runOnUiThread {
                     apkUrl = url
                     apkName = name
