@@ -290,7 +290,8 @@ class MainActivity:ComponentActivity(){
  var fridayEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("friday_reminder_enabled",true))}
  var seasonalEnabled by remember{mutableStateOf(reminderPrefs.getBoolean("seasonal_reminders_enabled",true))}
  val ramadanActive=runCatching{HijrahDate.from(LocalDate.now()).get(java.time.temporal.ChronoField.MONTH_OF_YEAR)==9}.getOrDefault(false)
- Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+ LazyColumn(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+  item {
  var cityMenu by remember{mutableStateOf(false)}
  var methodMenu by remember{mutableStateOf(false)}
   Text(if(ar)"التفضيلات" else "Preferences",fontSize=26.sp,fontWeight=FontWeight.Bold)
@@ -303,12 +304,18 @@ class MainActivity:ComponentActivity(){
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shape=RoundedCornerShape(22.dp)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"المدينة" else "City",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={cityMenu=true},modifier=Modifier.fillMaxWidth()){Text(if(ar)cityList.first{it.id==city}.ar else cityList.first{it.id==city}.en)};DropdownMenu(expanded=cityMenu,onDismissRequest={cityMenu=false}){cityList.forEach{c->DropdownMenuItem(text={Text(if(ar)c.ar else c.en)},onClick={setCity(c.id);cityMenu=false})}}}}}
   Card(shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"طريقة حساب المواقيت" else "Calculation method",fontWeight=FontWeight.SemiBold);Box{OutlinedButton(onClick={methodMenu=true},modifier=Modifier.fillMaxWidth()){Text(when(method){"egypt"->if(ar)"الهيئة المصرية" else "Egyptian Survey";"mwl"->"Muslim World League";"isna"->"ISNA";"karachi"->"Karachi";"dubai"->"Dubai";"kuwait"->"Kuwait";"qatar"->"Qatar";"singapore"->"Singapore";"turkey"->"Diyanet / Turkey";else->"Umm al-Qura"})};DropdownMenu(expanded=methodMenu,onDismissRequest={methodMenu=false}){listOf("egypt" to (if(ar)"الهيئة المصرية" else "Egyptian Survey"),"mwl" to "Muslim World League","isna" to "ISNA","karachi" to "Karachi","dubai" to "Dubai","kuwait" to "Kuwait","qatar" to "Qatar","singapore" to "Singapore","turkey" to "Diyanet / Turkey","ummalqura" to "Umm al-Qura").forEach{(id,label)->DropdownMenuItem(text={Text(label)},onClick={setMethod(id);methodMenu=false})}}}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.padding(14.dp)){Text(if(ar)"حساب العصر" else "Asr method");Row(verticalAlignment=Alignment.CenterVertically){RadioButton(!hanafi,{setHanafi(false)});Text(if(ar)"قياسي" else "Standard")};Row(verticalAlignment=Alignment.CenterVertically){RadioButton(hanafi,{setHanafi(true)});Text(if(ar)"حنفي" else "Hanafi")}}}
+  }
+  item {
   Text(if(ar)"تعديل المواقيت بالدقائق" else "Minute adjustments",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
   keys.forEach{k->Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){Text(if(ar)arNames[k]!! else enNames[k]!!);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)-1)))}){Text("−")};Text((offs[k]?:0).toString(),color=MaterialTheme.colorScheme.primary);TextButton(onClick={haptic.performHapticFeedback(HapticFeedbackType.LongPress);setOffs(offs+(k to ((offs[k]?:0)+1)))}){Text("+")}}}}
+  }
+  item {
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"اختيار صوت المؤذن" else "Choose Adhan voice",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold);Text(if(ar)"كل التسجيلات مضبوطة على مستوى صوت متوازن وواضح. اختر الصوت ثم اضغط تجربة." else "Recordings are loudness-normalized for clear, balanced playback. Select a voice, then tap Test.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp);adhanVoices.forEach{voice->Row(Modifier.fillMaxWidth().clickable{setAdhanVoice(voice.id)},verticalAlignment=Alignment.CenterVertically){RadioButton(selected=adhanVoice==voice.id,onClick={setAdhanVoice(voice.id)});Column{Text(voice.ar,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.SemiBold);Text(voice.note,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp)}}};OutlinedButton(onClick={val test=Intent(ctx,PrayerAlarmReceiver::class.java).setAction("com.zine.prayer.TEST_VOICE").putExtra("prayer","fajr");ctx.sendBroadcast(test)},modifier=Modifier.fillMaxWidth()){Text(if(ar)"تجربة الصوت المختار" else "Test selected voice")}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)"ملف أذان مخصص" else "Custom Adhan audio",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold);Text(if(customAudio!=null)if(ar)"تم اختيار ملف صوتي خاص بك" else "Your custom audio file is selected" else if(ar)"سيستخدم التطبيق صوت الأذان المرفق." else "The bundled Adhan will be used.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp);Button(onClick=pickAudio,modifier=Modifier.fillMaxWidth()){Text(if(ar)"اختيار ملف صوتي (MP3 / M4A / OGG)" else "Choose audio file (MP3 / M4A / OGG)")};if(customAudio!=null)OutlinedButton(onClick=clearAudio,modifier=Modifier.fillMaxWidth()){Text(if(ar)"العودة للصوت الأصلي" else "Use bundled Adhan")}}}
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),shape=RoundedCornerShape(22.dp)){
    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+  }
+  item {
     Text(if(ar)"التذكيرات اليومية والموسمية" else "Daily & seasonal reminders",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
      Column(Modifier.weight(1f)){Text(if(ar)"تذكير الأذكار" else "Adhkar reminders");Text(if(ar)"٧ ص • ١١ ص • ٣ م • ٧ م" else "7 AM • 11 AM • 3 PM • 7 PM",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
@@ -337,6 +344,8 @@ class MainActivity:ComponentActivity(){
     if(!ramadanActive) Text(if(ar)"تنبيهات رمضان متوقفة حاليًا، وستُتاح عند دخول شهر رمضان. يوجد تذكير أسبوعي بعدد الأيام المتبقية." else "Ramadan alerts stay disabled until Ramadan begins. A weekly countdown reminder remains active.",fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
    }
   }
+  }
+  item {
   var muteAllAdhan by remember { mutableStateOf(reminderPrefs.getBoolean("mute_adhan_all", false)) }
   Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){
    Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
@@ -344,9 +353,13 @@ class MainActivity:ComponentActivity(){
     Switch(checked=muteAllAdhan,onCheckedChange={muteAllAdhan=it;reminderPrefs.edit().putBoolean("mute_adhan_all",it).apply()})
    }
   }
+  }
+  item {
   Text(if(ar)"تنبيه كل صلاة" else "Prayer notifications",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
   Text(if(ar)"اختر الأذان الكامل أو نغمة إشعار أو الصامت أو إيقاف التنبيه. استخدم تجربة للتأكد من الصوت." else "Choose full Adhan, a short notification tone, silent, or off. Use Test to verify.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=12.sp)
   keys.forEach{k->var expanded by remember(k){mutableStateOf(false)};Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface)){Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(if(ar)arNames[k]!! else enNames[k]!!,color=MaterialTheme.colorScheme.onSurface,fontWeight=FontWeight.SemiBold);Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){Box(Modifier.weight(1f)){OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()){Text(when(modes[k]){"ADHAN"->if(ar)"أذان كامل" else "Full Adhan";"SHORT"->if(ar)"نغمة قصيرة" else "Short tone";"SILENT"->if(ar)"صامت" else "Silent";"OFF"->if(ar)"إيقاف" else "Off";else->if(ar)"إشعار عادي" else "Notification"})};DropdownMenu(expanded,{expanded=false}){listOf("ADHAN","SHORT","NOTIFICATION","SILENT","OFF").forEach{v->DropdownMenuItem(text={Text(when(v){"ADHAN"->if(ar)"أذان كامل" else "Full Adhan";"SHORT"->if(ar)"نغمة قصيرة" else "Short tone";"NOTIFICATION"->if(ar)"إشعار عادي" else "Notification";"SILENT"->if(ar)"صامت" else "Silent";else->if(ar)"إيقاف" else "Off"})},onClick={setModes(modes+(k to v));expanded=false})}}};val test=Intent(ctx,PrayerAlarmReceiver::class.java).setAction("com.zine.prayer.TEST").putExtra("prayer",k);OutlinedButton(onClick={ctx.sendBroadcast(test)}){Text(if(ar)"تجربة" else "Test")}};if(modes[k]=="ADHAN")Text(if(ar)"الأذان يعمل من ملف محلي مرفق داخل التطبيق." else "Adhan plays from an audio file bundled in the app.",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=10.sp)}}}
+  }
+  item {
   Button(onClick=permissions,modifier=Modifier.fillMaxWidth()){Text(if(ar)"إدارة أذونات الإشعارات والمنبهات" else "Notification & alarm permissions")}
   TextButton(onClick={runCatching{ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/ZineFather"))) }},modifier=Modifier.fillMaxWidth()){Text(if(ar)"المطور: Zine Father • Telegram" else "Developer: Zine Father • Telegram")}
   OutlinedButton(onClick={runCatching{ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/ZineROMProject/9477"))) }},modifier=Modifier.fillMaxWidth()){Text(if(ar)"اقتراح أو الإبلاغ عن مشكلة" else "Suggestion or report a problem")}
@@ -361,6 +374,7 @@ class MainActivity:ComponentActivity(){
    }
   }
   OutlinedButton(onClick=sourceCode,modifier=Modifier.fillMaxWidth()){Text(if(ar)"Source Code • الكود المصدري على GitHub" else "Source Code • GitHub")}
+  }
  }
 }
 @Composable private fun Developer(lang:String,back:()->Unit){
