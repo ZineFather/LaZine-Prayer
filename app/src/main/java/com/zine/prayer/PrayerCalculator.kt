@@ -7,10 +7,15 @@ data class PrayerTimes(val fajr:Double,val sunrise:Double,val dhuhr:Double,val a
 }
 object PrayerCalculator {
  fun instantMillis(date:LocalDate,hours:Double,zone:ZoneId):Long {
-  val totalMinutes=(hours*60.0).roundToInt()
-  val dayOffset=Math.floorDiv(totalMinutes,1440)
-  val minuteOfDay=Math.floorMod(totalMinutes,1440)
-  return date.plusDays(dayOffset.toLong()).atTime(minuteOfDay/60,minuteOfDay%60).atZone(zone).toInstant().toEpochMilli()
+  // Keep the calculated solar-time seconds. Rounding to whole minutes can
+  // move an alarm by as much as 30 seconds before Android even schedules it.
+  val totalNanos=(hours*3_600_000_000_000.0).roundToLong()
+  val nanosPerDay=86_400_000_000_000L
+  val dayOffset=Math.floorDiv(totalNanos,nanosPerDay)
+  val nanoOfDay=Math.floorMod(totalNanos,nanosPerDay)
+  val localDate=date.plusDays(dayOffset)
+  return localDate.atTime(java.time.LocalTime.ofNanoOfDay(nanoOfDay))
+   .atZone(zone).toInstant().toEpochMilli()
  }
  fun calculate(date:LocalDate,lat:Double,lon:Double,zone:ZoneId,hanafi:Boolean=false,offsets:Map<String,Int> = emptyMap(),method:String="egypt"):PrayerTimes {
   val jd=date.toEpochDay().toDouble()+2440587.5; val t=(jd-2451545.0)/36525.0
