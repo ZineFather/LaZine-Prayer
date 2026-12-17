@@ -59,4 +59,5 @@ dependencies {
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    testImplementation("junit:junit:4.13.2")
 }
