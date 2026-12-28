@@ -125,6 +125,17 @@ class AdhanPlaybackService : Service() {
                 channel.setSound(null, null)
                 manager.createNotificationChannel(channel)
             }
+            if (manager.getNotificationChannel("prayer_silent_v2") == null) {
+                val silent = NotificationChannel(
+                    "prayer_silent_v2",
+                    "Silent prayer notifications",
+                    NotificationManager.IMPORTANCE_LOW
+                )
+                silent.description = "Silent prayer alerts when the phone is muted"
+                silent.setSound(null, null)
+                silent.enableVibration(false)
+                manager.createNotificationChannel(silent)
+            }
         }
     }
 
