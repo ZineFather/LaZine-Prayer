@@ -6,16 +6,47 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.database.ContentObserver
+import android.media.AudioManager
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 
 class AdhanPlaybackService : Service() {
     private var player: MediaPlayer? = null
     private val notificationId = 8100
     private val channelId = "prayer_adhan_v3"
+    private var currentPrayer = "prayer"
+    private var controlsRegistered = false
+    private var lastAlarmVolume = -1
+    private var mutedFallbackPosted = false
+    private val audioManager by lazy { getSystemService(AudioManager::class.java) }
+
+    private val ringerModeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+                switchToSilentNotification()
+            }
+        }
+    }
+
+    private val alarmVolumeObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            val currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+            if (lastAlarmVolume >= 0 && currentVolume < lastAlarmVolume) {
+                switchToSilentNotification()
+            }
+            lastAlarmVolume = currentVolume
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -26,8 +57,18 @@ class AdhanPlaybackService : Service() {
         }
 
         val prayer = intent?.getStringExtra("prayer") ?: "prayer"
+        currentPrayer = prayer
+        mutedFallbackPosted = false
         ensureChannel()
         startForeground(notificationId, buildNotification(prayer))
+        registerAudioControls()
+
+        if (audioManager.ringerMode != AudioManager.RINGER_MODE_NORMAL ||
+            audioManager.getStreamVolume(AudioManager.STREAM_ALARM) == 0
+        ) {
+            switchToSilentNotification()
+            return START_NOT_STICKY
+        }
 
         stopPlayerOnly()
         try {
@@ -127,6 +168,75 @@ class AdhanPlaybackService : Service() {
             .build()
     }
 
+    private fun registerAudioControls() {
+        if (controlsRegistered) return
+        lastAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+        registerReceiver(ringerModeReceiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
+        contentResolver.registerContentObserver(
+            Settings.System.getUriFor(Settings.System.VOLUME_ALARM),
+            false,
+            alarmVolumeObserver
+        )
+        controlsRegistered = true
+    }
+
+    private fun unregisterAudioControls() {
+        if (!controlsRegistered) return
+        runCatching { unregisterReceiver(ringerModeReceiver) }
+        runCatching { contentResolver.unregisterContentObserver(alarmVolumeObserver) }
+        controlsRegistered = false
+        lastAlarmVolume = -1
+    }
+
+    private fun switchToSilentNotification() {
+        if (mutedFallbackPosted) return
+        mutedFallbackPosted = true
+        stopPlayerOnly()
+
+        val prefs = getSharedPreferences("lenzin_prayer_settings", MODE_PRIVATE)
+        val arabic = prefs.getString("lang", "ar") == "ar"
+        val names = if (arabic) {
+            mapOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر",
+                "maghrib" to "المغرب", "isha" to "العشاء")
+        } else {
+            mapOf("fajr" to "Fajr", "dhuhr" to "Dhuhr", "asr" to "Asr",
+                "maghrib" to "Maghrib", "isha" to "Isha")
+        }
+        val openIntent = PendingIntent.getActivity(
+            this, 8102, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val silentBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, "prayer_silent_v2")
+        } else {
+            Notification.Builder(this)
+        }
+        val notification = silentBuilder
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(
+                if (arabic) "حان موعد صلاة ${names[currentPrayer] ?: currentPrayer}"
+                else "It is time for ${names[currentPrayer] ?: currentPrayer}"
+            )
+            .setContentText(
+                if (arabic) "تم كتم الأذان حسب وضع صوت الهاتف"
+                else "Adhan muted by your phone's sound mode"
+            )
+            .setContentIntent(openIntent)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
+        getSystemService(NotificationManager::class.java).cancel(notificationId)
+        getSystemService(NotificationManager::class.java).notify(currentPrayer.hashCode(), notification)
+        stopSelf()
+    }
+
     private fun stopPlayerOnly() {
         try {
             player?.setOnCompletionListener(null)
@@ -151,6 +261,7 @@ class AdhanPlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        unregisterAudioControls()
         stopPlayerOnly()
         super.onDestroy()
     }
